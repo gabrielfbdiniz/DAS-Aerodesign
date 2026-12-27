@@ -106,7 +106,8 @@ DAS V2/
 │   ├── 04_GNSS_RTK.kicad_sch              # u-blox ZED-F9P, RF 50 Ω + Bias-T, RTCM
 │   ├── 05_Storage_Telemetry.kicad_sch     # MicroSD, Dual CAN-FD, RC_IN, TELEM_RF, UART_EXP
 │   ├── DAS_V2.kicad_pcb                   # PCB 4 camadas (60 × 100 mm)
-│   └── DAS_V2.pretty/                     # Footprints customizados (LogoAero)
+│   ├── DAS_V2.pretty/                     # Footprints customizados (LogoAero)
+│   └── manufacturing/V2.1/                # Pacote de pedido: Gerbers ZIP (JLCPCB), BOM e POS
 ├── docs/                                  # Documentação de engenharia
 │   ├── INTERFACES_AND_PINOUT.md           # Referência única: MCU pin-mux, conectores, I2C/SPI, corrente
 │   ├── DESIGN_DECISIONS.md                # ADRs (decisões de arquitetura e trade-offs)
@@ -132,6 +133,7 @@ DAS V2/
 | **[docs/V1_POSTMORTEM.md](docs/V1_POSTMORTEM.md)** | Continuidade da Equipe | Causas raiz das falhas reais na V1 (ausência de HSE, `V_USB` em `5 V`, `LD1117S50`, `0402`) e correções aplicadas na V2.1 |
 | **[docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md)** | Bancada / Laboratório | Procedimento seguro passo a passo (Nível 1: multímetro + USB-C + ST-Link; Nível 2: Lab ITA), matriz de testes modulares e tabela de Errata |
 | **[docs/MANUFACTURING_AND_ONBOARDING.md](docs/MANUFACTURING_AND_ONBOARDING.md)** | Fabricação, Montagem, Calouros | Parâmetros JLCPCB, guia de montagem manual (*hot plate* + ferro), integração mecânica na aeronave e checklist pré-Gerber no KiCad 10 |
+| **[hardware/manufacturing/V2.1/README.md](hardware/manufacturing/V2.1/README.md)** | Pedido / Compras | Pacote pronto de fabricação: ZIP Gerber JLCPCB, BOM pronta para Mouser (`64` itens + chicotes) e POS |
 | **[docs/GUIA_OPERACAO_RTK_PPK.md](docs/GUIA_OPERACAO_RTK_PPK.md)** | Operação de Voo / Solo | Arquitetura diferencial RTK/PPK, ponte *u-center* via `J201` e processamento `RTKLIB` |
 | **[docs/pdf/DAS_V2.1_Schematic.pdf](docs/pdf/DAS_V2.1_Schematic.pdf)** | Revisão Rápida (sem KiCad) | Esquemático completo (6 folhas hierárquicas com links clicáveis) |
 | **[docs/pdf/DAS_V2.1_PCB_Layers.pdf](docs/pdf/DAS_V2.1_PCB_Layers.pdf)** | Revisão de Layout / Bancada | Camadas da PCB (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `SilkS` e `Fab`) em PDF multipágina |

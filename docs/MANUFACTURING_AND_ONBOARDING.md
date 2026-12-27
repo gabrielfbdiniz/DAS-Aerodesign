@@ -6,6 +6,8 @@ Este guia documenta os parâmetros exatos para fabricar a PCB **DAS V2.1**, as i
 
 ## 1. Especificações de Fabricação da PCB (JLCPCB)
 
+> **Pacote pronto para pedido (Gerbers ZIP + Drill + BOM de compra + POS):** disponível em [hardware/manufacturing/V2.1/](../hardware/manufacturing/V2.1/README.md) (validado com `ERC = 0` e `DRC = 0` no KiCad `10.0.1`).
+
 Todos os valores abaixo correspondem exatamente ao configurado em `hardware/DAS_V2.kicad_pcb`, `hardware/DAS_V2.kicad_pro` e `hardware/DAS_V2.kicad_dru`:
 
 | Parâmetro | Especificação V2.1 | Observação |
