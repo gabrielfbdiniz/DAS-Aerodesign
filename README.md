@@ -1,136 +1,139 @@
-# DAS V2 — Sistema de Aquisição de Dados de Voo
-**Equipe de AeroDesign — Temporada 2025/2026**  
-*Placa de Aviônica Integrada, Telemetria e Posicionamento GNSS RTK Centimétrico*
+# DAS V2.1 — Sistema de Aquisição de Dados de Voo (AeroDesign ITA)
 
-[![KiCad](https://img.shields.io/badge/EDA-KiCad%2010.0-blue.svg)](https://kicad.org)
-[![MCU](https://img.shields.io/badge/MCU-STM32G431CBT6%20(170MHz%20Cortex--M4F)-red.svg)](https://www.st.com)
-[![GNSS](https://img.shields.io/badge/GNSS-u--blox%20ZED--F9P%20RTK-brightgreen.svg)](https://www.u-blox.com)
-[![Status](https://img.shields.io/badge/Status-Layout%202D%20Conclu%C3%ADdo-blue.svg)]()
+Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a equipe **AeroDesign ITA** (foco principal na classe Regular, projetada como plataforma reutilizável para futuras aeronaves e eventual retorno à classe Advanced).
 
 ---
 
-## 1. Visão Geral do Projeto
+## Status do Projeto (Revisão V2.1)
 
-O **DAS V2 (Data Acquisition System V2)** é a nova geração da aviônica de bordo da aeronave da equipe de AeroDesign. 
-
-Projetada a partir do zero para superar as limitações térmicas e de estabilidade da versão anterior (V1), a placa unifica em um único PCB de 4 camadas:
-* Processamento matemático de alto desempenho com FPU de ponto flutuante em hardware;
-* Posicionamento geodésico centimétrico ($1\text{ cm} - 2\text{ cm}$) via RTK/PPK multibanda;
-* Fusão de dados inerciais de 9 graus de liberdade (IMU);
-* Telemetria do trem de força elétrico via barramento CAN ligado ao VESC;
-* Armazenamento em alta velocidade em cartão MicroSD via SPI com DMA;
-* Alimentação chaveada de alta eficiência suportando baterias LiPo 2S a 4S ($7.4\text{ V} - 16.8\text{ V}$) sem aquecimento.
+| Etapa | Status Real | Detalhes |
+| :--- | :---: | :--- |
+| **Esquemático (`KiCad 10`)** | 🟢 Concluído | 6 folhas hierárquicas, 170 componentes elétricos com MPNs atribuídos |
+| **Layout PCB 4 Camadas** | 🟢 Concluído | `60 × 100 mm`, stackup `JLC04161H-3313` ENIG, paridade 100% com esquemático |
+| **Fabricação & Montagem** | 🟡 Pendente | Pré-envio de Gerbers; montagem prevista manualmente (chapa aquecedora + ferro) |
+| **Bring-up em Bancada** | ⬜ Pendente | Roteiro pronto em [docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md) |
+| **Firmware Embarcado** | ⬜ Pendente | Planejado com testes isolados por subsistema (ver [firmware/README.md](firmware/README.md)) |
 
 ---
 
-## 2. Renders 3D da Placa (PCB 4 Camadas — 50 × 90 mm)
+## Visualização 3D (Revisão V2.1)
 
-<p align="center">
-  <img src="docs/images/das_v2_iso.png" alt="DAS V2 - Vista Isométrica 3D" width="85%" />
-</p>
+<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D da face superior (F.Cu) da DAS V2.1 em docs/images/das_v2_1_top.png -->
+<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D da face inferior (B.Cu) da DAS V2.1 em docs/images/das_v2_1_bottom.png -->
+<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D isométrico da DAS V2.1 em docs/images/das_v2_1_iso.png -->
 
-| Vista Superior (Top — `F.Cu`) | Vista Inferior (Bottom — `B.Cu`) |
-| :---: | :---: |
-| <img src="docs/images/das_v2_top.png" alt="DAS V2 - Vista Superior" width="100%" /> | <img src="docs/images/das_v2_bottom.png" alt="DAS V2 - Vista Inferior" width="100%" /> |
+> **📷 Renders 3D da Revisão V2.1 Pendentes**  
+> Os renders da revisão intermediária V2.0 foram arquivados em `docs/archive/images_v2_0/`. Após exportar os novos renders da revisão V2.1 pelo KiCad 10, salvar em:
+> - `docs/images/das_v2_1_top.png` (Vista superior — `F.Cu`)
+> - `docs/images/das_v2_1_bottom.png` (Vista inferior — `B.Cu`)
+> - `docs/images/das_v2_1_iso.png` (Vista isométrica)
 
 ---
 
-## 3. Especificações Técnicas
+## Arquitetura do Sistema
 
-| Subsistema | Componente / Chip | Características Principais |
+```mermaid
+flowchart LR
+    subgraph PWR["01 — Alimentação (2S–4S / USB-C)"]
+        J101["J101 XT30\nLiPo 7,4–16,8 V"] --> PROT["Q101 AO3401A\nD102 9V1 + D103 SMBJ18A"]
+        PROT --> BUCK["U101 TPS54302\n5,29 V → D101 SS34"]
+        J201_P["J201 USB-C VBUS"] --> D104["D104 SS14"]
+        BUCK --> R5V["+5V"]
+        D104 --> R5V
+        R5V --> LDO_D["U102 AP7361C-33E\n+3.3V Digital (1 A)"]
+        R5V --> LDO_A["U103 AP2112K-3.3\n+3.3VA Sensores (600 mA)"]
+        R5V --> F101["F101 PTC 750 mA\n+5V_EXT"]
+        LDO_D --> F102["F102 PTC 250 mA\n+3V3_EXT"]
+    end
+
+    subgraph CORE["02 — MCU Core"]
+        MCU["U201 STM32G474RET6\n170 MHz | 512K Flash | 128K RAM\nHSE 16 MHz (Y201)"]
+        J201["J201 USB-C\n+ U202 ESD"] <--> MCU
+        J202["J202 SWD 5P"] <--> MCU
+        UI["D201–D203 RGB\nBZ201 Buzzer | SW201/202"] <--> MCU
+    end
+
+    subgraph SENS["03 — Sensores (+3.3VA)"]
+        IMU["SPI2: U301 ICM-42688-P\n+ U302 BMI088"] <--> MCU
+        BM["I2C1: U303 MS5611 (0x77)\n+ U304 IST8310 (0x0C)"] <--> MCU
+        EXT_S["J301 I2C2 | J302 I2C3\nJ303 SPI3 (+3V3_EXT)"] <--> MCU
+    end
+
+    subgraph GNSS["04 — GNSS RTK/PPK"]
+        J401["J401 SMA 50 Ω\nBias-T + D401 ESD"] --> ZED["U401 u-blox ZED-F9P-02B\n(V_USB = GND)"]
+        J402["J402 RTCM UART2"] <--> ZED
+        ZED <-->|USART1 + PPS + NRST| MCU
+    end
+
+    subgraph COMM["05 — Storage, Dual CAN-FD & Comms"]
+        SD["J501 MicroSD (SPI1 + DMA)"] <--> MCU
+        CAN1["U501 TCAN332D → J502 CAN1 (VESC)"] <-->|FDCAN2| MCU
+        CAN2["U502 TCAN332D → J503 CAN2 (Nós Sensores)"] <-->|FDCAN3| MCU
+        RC["J504 RC_IN (USART3 + U503 ESD)"] <--> MCU
+        TEL["J505 TELEM_RF (USART2)\nJ506 UART_EXP (LPUART1)"] <--> MCU
+    end
+```
+
+---
+
+## Especificações Técnicas (Verificadas no KiCad 10)
+
+| Subsistema | Componentes Principais | Especificação Real (V2.1) |
 | :--- | :--- | :--- |
-| **Dimensões / Stackup** | **PCB 4 Camadas** ($50 \times 90\text{ mm}$) | Empilhamento `F.Cu` / `In1.Cu` (GND) / `In2.Cu` (PWR) / `B.Cu`, 128 componentes (passivos 0603 *HandSolder*). |
-| **Microcontrolador** | **STM32G431CBT6** (LQFP-48) | ARM Cortex-M4F @ 170 MHz com FPU, 128 kB Flash, 32 kB SRAM, FDCAN nativo, cristal HSE 16 MHz. |
-| **GNSS RTK** | **u-blox ZED-F9P-02B** | Receptor multibanda L1/L2 (GPS, GLONASS, Galileo, BeiDou), RTK centimétrico e logs brutos para PPK. |
-| **Linha RF GNSS** | Conector SMA Borda 50 $\Omega$ (`J8`) | Bias-T ativo onboard (`VCC_RF`), filtro choke 47 nH e diodo TVS de ultrabaixa capacitância **PESD5V0X1BA**. |
-| **IMU (9-DOF)** | **Bosch BNO055** | Acelerômetro, Giroscópio e Magnetômetro com fusão em quatérnions via I2C1 (`0x28`). |
-| **Barômetro** | **TE MS5611-01BA** | Sensor barométrico de alta resolução (24 bits) no barramento I2C1 (`0x77`). |
-| **Multiplexador I2C** | **TI PCA9548APW** | Multiplexador I2C de 8 canais no barramento I2C3 (`0x70`), com 4 portas JST-PH dedicadas (`J4`, `J12`–`J14`) para Pitot e expansões. |
-| **Telemetria VESC / CAN** | **SN65HVD230** + TVS **NUP2105L** | Transceptor CAN 3.3V com terminação split $120\,\Omega$ configurável (`JP1`/`JP2`) e dois conectores JST-PH (`J7` VESC e `J10` Expansão). |
-| **Armazenamento** | Slot MicroSD (`J5`, Push-Push) | Interface SPI1 de alta velocidade com DMA (>1.5 MB/s de escrita sustentada), montado na face inferior. |
-| **Telemetria RF & Pixhawk** | Conectores JST-PH 2.0 mm (`J6`, `J11`) | UART2 dedicada para rádio modem de longo alcance (`J6`) e UART3 para interface Pixhawk / MAVLink (`J11`). |
-| **Interface USB** | Conector USB-C 16 Pinos (`J2`) | Proteção ESD dedicada **USBLC6-2SC6**, resistores CC de $5.1\text{ k}\Omega$ e proteção de sobretensão (`3.3 V`) para `V_USB` do GNSS. |
-| **Alimentação** | **TPS563200** + **AP2112K-3.3** | Buck 5.0V @ 2A (eficiência $>90\%$) + LDO 3.3V de baixo ruído, entrada XT30 (`J1`) 7.4V–16.8V (LiPo 2S–4S) com proteção P-MOSFET. |
+| **PCB & Mecânica** | 4 Camadas `JLCPCB JLC04161H-3313` | `60,0 × 100,0 mm` (corpo `60 × 90 mm` + 4 orelhas M3, entre-furos `50 × 90 mm`), stackup `F.Cu / GND / GND / B.Cu`, prepreg `3313` (`0,0994 mm`), acabamento **ENIG**, 170 componentes elétricos, 489 vias (`336` de `GND`) |
+| **Microcontrolador** | `U201` **STM32G474RET6** (LQFP-64) | ARM Cortex-M4F @ `170 MHz`, `512 KB` Flash, `128 KB` SRAM (`96 KB` DMA + `32 KB` CCM), FPU + CORDIC + FMAC, cristal HSE `16 MHz 12 pF` (`Y201`, `X322516MLB4SI`) |
+| **Dual IMU (`SPI2`)** | `U301` **ICM-42688-P** + `U302` **BMI088** | Redundância inercial 6-DOF em `SPI2` dedicado (`+3.3VA`); `BMI088` voltada a alta vibração / aeroelasticidade |
+| **Barômetro & Mag (`I2C1`)** | `U303` **MS5611-01BA** (`0x77`) + `U304` **IST8310** (`0x0C`) | Alimentados em `+3.3VA`, posicionados na borda direita longe da fonte e do buzzer |
+| **GNSS RTK / PPK** | `U401` **u-blox ZED-F9P-02B** | Multibanda L1/L2, `USART1` (`PA9/PA10`), `GPS_PPS` (`PA0`), `GPS_NRST` (`PB2`), `V_USB` aterrado; linha RF `50 Ω` (`0,18 mm`, antipad `In1.Cu`), Bias-T (`R401 10 Ω` + `L401 47 nH`), DC-block `C406` (`47 pF`), ESD `D401` (`PESD5V0X1BA`), SMA `J401`, porta RTCM `J402` |
+| **Dual CAN-FD** | `U501`/`U502` **TCAN332D** + `D501`/`D502` **NUP2105L** | `CAN1` (`FDCAN2` → `J502`, VESC, pino 1 `NC`) e `CAN2` (`FDCAN3` → `J503`, rede distribuída de Pitots/deflexão/estrutural, `+5V_EXT`); terminação split `120 Ω` via `JP501–JP504` |
+| **Armazenamento** | `J501` **Hirose DM3AT-SF-PEJM5** (`B.Cu`) | MicroSD em `SPI1` (`PA4–PA7`) + DMA + Card Detect (`PC5`) |
+| **Rádio RC & Telemetria** | `J504` (`RC_IN`), `J505` (`TELEM_RF`), `J506` (`UART_EXP`) | `USART3` (`SBUS` invertido via `RXINV` / `CRSF` / `CPPM` + ESD `U503`), `USART2` (XBee/SiK/LoRa) e `LPUART1` — todos com resistores série `100 Ω` e `+5V_EXT` |
+| **Expansão Externa** | `J301` (`I2C2`), `J302` (`I2C3`), `J303` (`SPI3`) | Conectores JST-PH 2.0 mm SMD horizontais no `B.Cu`, alimentados por `+3V3_EXT` (`F102 250 mA`) |
+| **Alimentação & Proteção** | `U101` **TPS54302**, `U102` **AP7361C-33E**, `U103` **AP2112K-3.3** | LiPo 2S–4S (`7,4–16,8 V`) via `J101` XT30 horizontal, P-MOSFET `Q101` (`AO3401A`) + Zener `D102` (`9,1 V`) + TVS `D103` (`SMBJ18A`), Buck `5,29 V` pré-ORing (`D101 SS34` / `D104 SS14` USB-C), PTCs `F101 750 mA` / `F102 250 mA` |
+| **Interface & UI** | `J201` **USB-C**, `J202` **SWD**, `BZ201`, `D203` | USB-C 16P (`GCT USB4105` + `U202 USBLC6-2SC6`), buzzer `SMT-0825` em `+3.3V` (`Q201`), RGB `SK6812MINI` (via `D205 1N5819W`), LEDs `D201/D202/D402/D403`, botões `SW201/SW202` |
+
+> **Pinagem completa de todos os conectores, tabela de 64 pinos do MCU e orçamento de corrente:** consulte a fonte única em **[docs/INTERFACES_AND_PINOUT.md](docs/INTERFACES_AND_PINOUT.md)**.
 
 ---
 
-## 4. Arquitetura Estrutural do Repositório
+## Estrutura do Repositório
 
-O repositório adota estrutura de **monorepo** separando hardware (KiCad 10), firmware (`STM32G431CBT6`) e documentação:
-
-```
-DAS_V2/
-├── .gitignore                          # Regras de exclusão de temporários, backups e builds
-├── README.md                           # Documentação principal do projeto
-├── docs/                               # Documentação Técnica Aprofundada
-│   ├── images/                         # Renders 3D da PCB (Top, Bottom e Isométrico)
-│   │   ├── das_v2_iso.png
-│   │   ├── das_v2_top.png
-│   │   └── das_v2_bottom.png
-│   ├── GUIA_OPERACAO_RTK_PPK.md        # Guia Completo: Operação RTK, Base de Solo, NTRIP e PPK
-│   ├── RELATORIO_AUDITORIA_ESQUEMATICO_DAS_V2.md
-│   └── PLANO_DE_ACAO.md                # Diagnóstico forense da V1 e diretrizes do redesenho V2
-├── hardware/                           # Projeto KiCad 10 (Esquemático, PCB e Bibliotecas)
-│   ├── DAS_V2.kicad_pro                # Arquivo principal do projeto KiCad 10
-│   ├── DAS_V2.kicad_sch                # Folha Raiz (Top-Level) com barramentos interfolhas
-│   ├── 01_Power_Supply.kicad_sch       # Módulo 1: Entrada XT30, Proteção P-FET, Buck 5V e LDO 3.3V
-│   ├── 02_MCU_Core.kicad_sch           # Módulo 2: STM32G431, USB-C, SWD, HSE 16MHz, Reset & Status
-│   ├── 03_Sensors.kicad_sch            # Módulo 3: IMU BNO055, Barômetro MS5611 e Mux I2C3 PCA9548APW
-│   ├── 04_GNSS_RTK.kicad_sch           # Módulo 4: u-blox ZED-F9P, Bias-T, Linha RF 50R e Porta RTCM
-│   ├── 05_Storage_Telemetry.kicad_sch  # Módulo 5: MicroSD, CAN (VESC + Expansão), RF e Pixhawk
-│   ├── DAS_V2.kicad_pcb                # Layout da Placa de Circuito Impresso (Stackup 4 camadas)
-│   ├── fp-lib-table                    # Tabela de bibliotecas de footprints locais
-│   ├── sym-lib-table                   # Tabela de bibliotecas de símbolos locais
-│   └── DAS_V2.pretty/                  # Diretório de footprints customizados (Logo AeroDesign)
-└── firmware/                           # Firmware embarcado STM32G431CBT6
-    └── README.md                       # Mapeamento de periféricos e instruções de firmware
+```text
+DAS V2/
+├── README.md                              # Visão geral, status e índice do projeto
+├── hardware/                              # Fonte única de verdade CAD (KiCad 10)
+│   ├── DAS_V2.kicad_pro / .kicad_dru      # Projeto e regras customizadas (SMA edge clearance)
+│   ├── DAS_V2.kicad_sch                   # Folha raiz hierárquica
+│   ├── 01_Power_Supply.kicad_sch          # Entrada XT30, Buck TPS54302, OR-ing, Dual LDO, PTCs
+│   ├── 02_MCU_Core.kicad_sch              # STM32G474RET6, HSE 16 MHz, USB-C, SWD, UI
+│   ├── 03_Sensors.kicad_sch               # Dual IMU SPI2, MS5611, IST8310, I2C2/3, SPI3
+│   ├── 04_GNSS_RTK.kicad_sch              # u-blox ZED-F9P, RF 50 Ω + Bias-T, RTCM
+│   ├── 05_Storage_Telemetry.kicad_sch     # MicroSD, Dual CAN-FD, RC_IN, TELEM_RF, UART_EXP
+│   ├── DAS_V2.kicad_pcb                   # PCB 4 camadas (60 × 100 mm)
+│   └── DAS_V2.pretty/                     # Footprints customizados (LogoAero)
+├── docs/                                  # Documentação de engenharia
+│   ├── INTERFACES_AND_PINOUT.md           # Referência única: MCU pin-mux, conectores, I2C/SPI, corrente
+│   ├── DESIGN_DECISIONS.md                # ADRs (decisões de arquitetura e trade-offs)
+│   ├── V1_POSTMORTEM.md                   # Análise forense das falhas da V1 e evolução V1 → V2.1
+│   ├── BRINGUP_AND_VALIDATION.md          # Roteiro de bancada (multímetro + testes modulares) e Errata
+│   ├── MANUFACTURING_AND_ONBOARDING.md    # Stackup JLCPCB, soldagem manual (hot plate) e guia KiCad 10
+│   ├── GUIA_OPERACAO_RTK_PPK.md           # Operação GNSS RTK / PPK e ponte u-center
+│   ├── images/                            # Renders 3D da V2.1 e fotos da V1 (a preencher)
+│   └── archive/                           # Artefatos históricos (renders V2.0)
+└── firmware/
+    └── README.md                          # Requisitos de boot, plano de testes modulares e stack
 ```
 
 ---
 
-## 5. Documentação Técnica em Destaque
+## Índice da Documentação
 
-* 🛰️ **[Guia de Operação GNSS RTK & PPK](docs/GUIA_OPERACAO_RTK_PPK.md):**
-  Explica o funcionamento do ZED-F9P, por que o receptor sozinho no avião não atinge precisão centimétrica sem base, como **reaproveitar uma segunda placa DAS V2 idêntica como Estação de Solo em tripé**, como usar a rede gratuita NTRIP/IBGE (RBMC) e o passo a passo de pós-processamento com o **RTKLIB** (PPK).
-* 🔍 **[Relatório de Auditoria Elétrica do Esquemático](docs/RELATORIO_AUDITORIA_ESQUEMATICO_DAS_V2.md):**
-  Auditoria pino a pino de todos os CIs, apontando as correções críticas de hardware (Zener do P-MOSFET, estabilidade do LDO com cerâmica, bootloader do STM32 vs. CAN RX e capacitância do TVS de RF).
-* 📋 **[Plano de Ação e Diagnóstico da V1](docs/PLANO_DE_ACAO.md):**
-  Histórico forense das falhas da versão anterior e justificativas de engenharia para cada escolha de arquitetura da V2.
-
----
-
-## 6. Como Abrir e Compilar o Projeto
-
-1. Certifique-se de ter o **KiCad 10.0** ou superior instalado.
-2. Clone o repositório:
-   ```bash
-   git clone <URL_DO_REPOSITORIO>
-   cd "DAS V2"
-   ```
-3. Abra o arquivo de projeto:
-   * Abra o KiCad e selecione `hardware/DAS_V2.kicad_pro`.
-   * Clique em `Esquemático (Eeschema)` para visualizar as folhas hierárquicas.
-   * Clique em `Placa (Pcbnew)` para visualizar o layout 2D/3D.
-
----
-
-## 7. Padronização Mecânica e Conectores
-
-Todos os chicotes externos da aeronave foram padronizados para garantir segurança contra vibração, leveza e facilidade de manutenção em campo:
-
-| Conector | Função | Pinos | Padrão |
-| :--- | :--- | :---: | :--- |
-| **J1** | Entrada de Bateria Principal | 2 | **XT30** Vertical (`AMASS XT30UPB-M`) |
-| **J2** | Interface de Programação / Dados | 16 | **USB-C** 2.0 (UFP) |
-| **J3** | Debug / Gravação Firmware | 5 | SWD Header 2.54 mm (3.3V, SWDIO, SWCLK, GND, NRST) |
-| **J4, J12, J13, J14** | Expansão I2C Multiplexada (Pitot / Sensores) | 4 | **JST-PH 2.0 mm** Vertical (Canais `0..3` do `PCA9548APW`) |
-| **J5** | Armazenamento Local | 8+ | Slot **MicroSD** Push-Push (`Hirose DM3AT`, face inferior) |
-| **J6** | Telemetria RF de Longo Alcance | 4 | **JST-PH 2.0 mm** Vertical (5.0V, GND, TX, RX — `USART2`) |
-| **J7** | Telemetria VESC do Motor | 4 | **JST-PH 2.0 mm** Vertical (NC, CAN_H, CAN_L, GND) |
-| **J8** | Antena GNSS Multibanda | Coaxial | **SMA Fêmea** Borda (`Edge-Mount`) 50 $\Omega$ |
-| **J9** | Entrada de Correção RTCM | 4 | **JST-PH 2.0 mm** Vertical (3.3V, TX, RX, GND — `UART2` ZED-F9P) |
-| **J10** | Expansão Barramento CAN | 4 | **JST-PH 2.0 mm** Vertical (CAN_H, CAN_L, GND) |
-| **J11** | Interface Pixhawk / MAVLink | 4 | **JST-PH 2.0 mm** Vertical (`USART3` TX, RX, GND) |
-
----
-*Desenvolvido com excelência técnica pela Equipe AeroDesign.*
+| Documento | Público Principal | Conteúdo |
+| :--- | :--- | :--- |
+| **[docs/INTERFACES_AND_PINOUT.md](docs/INTERFACES_AND_PINOUT.md)** | Firmware, Chicotes, Hardware | Fonte única de verdade: 64 pinos do MCU, pinagem completa de todos os conectores, endereços I2C/SPI, jumpers CAN e orçamento de corrente |
+| **[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)** | Revisão Técnica, Novos Membros | Registro de decisões (ADRs): MCU, alimentação/OR-ing/PTC, Dual IMU, GNSS/RF, Dual CAN/RC, JST-PH no `B.Cu` e stackup 4L |
+| **[docs/V1_POSTMORTEM.md](docs/V1_POSTMORTEM.md)** | Continuidade da Equipe | Causas raiz das falhas reais na V1 (ausência de HSE, `V_USB` em `5 V`, `LD1117S50`, `0402`) e correções aplicadas na V2.1 |
+| **[docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md)** | Bancada / Laboratório | Procedimento seguro passo a passo (Nível 1: multímetro + USB-C + ST-Link; Nível 2: Lab ITA), matriz de testes modulares e tabela de Errata |
+| **[docs/MANUFACTURING_AND_ONBOARDING.md](docs/MANUFACTURING_AND_ONBOARDING.md)** | Fabricação, Montagem, Calouros | Parâmetros JLCPCB, guia de montagem manual (*hot plate* + ferro), integração mecânica na aeronave e checklist pré-Gerber no KiCad 10 |
+| **[docs/GUIA_OPERACAO_RTK_PPK.md](docs/GUIA_OPERACAO_RTK_PPK.md)** | Operação de Voo / Solo | Arquitetura diferencial RTK/PPK, ponte *u-center* via `J201` e processamento `RTKLIB` |
+| **[firmware/README.md](firmware/README.md)** | Firmware | Requisitos críticos de boot (`UCPD_DBDIS`, SWD-only, DMA SRAM, `BMI088`) e plano de códigos de teste isolados |
