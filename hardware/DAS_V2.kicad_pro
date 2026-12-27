@@ -39,9 +39,9 @@
         "other_text_thickness": 0.15,
         "other_text_upright": false,
         "pads": {
-          "drill": 0.762,
-          "height": 1.524,
-          "width": 1.524
+          "drill": 0.0,
+          "height": 0.8,
+          "width": 1.5
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
@@ -146,7 +146,7 @@
         "min_through_hole_diameter": 0.25,
         "min_track_width": 0.16,
         "min_via_annular_width": 0.15,
-        "min_via_diameter": 0.65,
+        "min_via_diameter": 0.55,
         "solder_mask_to_copper_clearance": 0.0,
         "use_height_for_length_calcs": true
       },
@@ -202,6 +202,7 @@
         0.25,
         0.3,
         0.5,
+        0.6,
         1.0
       ],
       "tuning_pattern_settings": {
@@ -236,6 +237,10 @@
           "drill": 0.0
         },
         {
+          "diameter": 0.6,
+          "drill": 0.3
+        },
+        {
           "diameter": 0.7,
           "drill": 0.3
         },
@@ -253,7 +258,7 @@
       "internal_id": "",
       "mfg": "",
       "mpn": "",
-      "sch_revision": "V2.0"
+      "sch_revision": "V2.1"
     },
     "layer_pairs": [],
     "layer_presets": [],
@@ -737,7 +742,7 @@
         "uuid": "e09ffa10-477b-4b2c-ab7d-3ecbd37e43f2"
       }
     ],
-    "used_designators": "",
+    "used_designators": "J502-504,D501",
     "variants": []
   },
   "sheets": [
@@ -754,16 +759,16 @@
       "04_GNSS_RTK"
     ],
     [
+      "bdb44ade-b1a7-46d3-9978-90729c7ca016",
+      "05_Armazenamento_Telemetria"
+    ],
+    [
       "f80c3671-d8c6-4550-9533-42ec3fc04cab",
       "02_MCU_Core"
     ],
     [
       "b50a24d8-6ad8-499b-a3ce-f0380ea6d8b0",
       "03_Sensores"
-    ],
-    [
-      "bdb44ade-b1a7-46d3-9978-90729c7ca016",
-      "05_Armazenamento_Telemetria"
     ]
   ],
   "text_variables": {},

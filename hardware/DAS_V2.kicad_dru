@@ -1,0 +1,6 @@
+(version 1)
+
+(rule "SMA_EdgeMount_Clearance"
+    (condition "A.memberOfFootprint('J401')")
+    (constraint edge_clearance (min 0.15mm))
+)
