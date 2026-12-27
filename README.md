@@ -18,15 +18,11 @@ Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a e
 
 ## Visualização 3D (Revisão V2.1)
 
-<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D da face superior (F.Cu) da DAS V2.1 em docs/images/das_v2_1_top.png -->
-<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D da face inferior (B.Cu) da DAS V2.1 em docs/images/das_v2_1_bottom.png -->
-<!-- TODO [IMAGEM]: Exportar do KiCad 10 o render 3D isométrico da DAS V2.1 em docs/images/das_v2_1_iso.png -->
+| Vista Superior (`F.Cu`) | Vista Inferior (`B.Cu`) | Vista Isométrica |
+| :---: | :---: | :---: |
+| ![DAS V2.1 Top](docs/images/das_v2_1_top.png) | ![DAS V2.1 Bottom](docs/images/das_v2_1_bottom.png) | ![DAS V2.1 Iso](docs/images/das_v2_1_iso.png) |
 
-> **📷 Renders 3D da Revisão V2.1 Pendentes**  
-> Os renders da revisão intermediária V2.0 foram arquivados em `docs/archive/images_v2_0/`. Após exportar os novos renders da revisão V2.1 pelo KiCad 10, salvar em:
-> - `docs/images/das_v2_1_top.png` (Vista superior — `F.Cu`)
-> - `docs/images/das_v2_1_bottom.png` (Vista inferior — `B.Cu`)
-> - `docs/images/das_v2_1_iso.png` (Vista isométrica)
+*(Renders gerados diretamente a partir de `hardware/DAS_V2.kicad_pcb` via KiCad 10 CLI. Renders históricos da revisão intermediária V2.0 foram arquivados em `docs/archive/images_v2_0/`.)*
 
 ---
 
@@ -118,7 +114,8 @@ DAS V2/
 │   ├── BRINGUP_AND_VALIDATION.md          # Roteiro de bancada (multímetro + testes modulares) e Errata
 │   ├── MANUFACTURING_AND_ONBOARDING.md    # Stackup JLCPCB, soldagem manual (hot plate) e guia KiCad 10
 │   ├── GUIA_OPERACAO_RTK_PPK.md           # Operação GNSS RTK / PPK e ponte u-center
-│   ├── images/                            # Renders 3D da V2.1 e fotos da V1 (a preencher)
+│   ├── pdf/                               # PDFs exportados do KiCad 10 (esquemático e camadas PCB)
+│   ├── images/                            # Renders 3D da V2.1 e fotos da V1
 │   └── archive/                           # Artefatos históricos (renders V2.0)
 └── firmware/
     └── README.md                          # Requisitos de boot, plano de testes modulares e stack
@@ -136,4 +133,6 @@ DAS V2/
 | **[docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md)** | Bancada / Laboratório | Procedimento seguro passo a passo (Nível 1: multímetro + USB-C + ST-Link; Nível 2: Lab ITA), matriz de testes modulares e tabela de Errata |
 | **[docs/MANUFACTURING_AND_ONBOARDING.md](docs/MANUFACTURING_AND_ONBOARDING.md)** | Fabricação, Montagem, Calouros | Parâmetros JLCPCB, guia de montagem manual (*hot plate* + ferro), integração mecânica na aeronave e checklist pré-Gerber no KiCad 10 |
 | **[docs/GUIA_OPERACAO_RTK_PPK.md](docs/GUIA_OPERACAO_RTK_PPK.md)** | Operação de Voo / Solo | Arquitetura diferencial RTK/PPK, ponte *u-center* via `J201` e processamento `RTKLIB` |
+| **[docs/pdf/DAS_V2.1_Schematic.pdf](docs/pdf/DAS_V2.1_Schematic.pdf)** | Revisão Rápida (sem KiCad) | Esquemático completo (6 folhas hierárquicas com links clicáveis) |
+| **[docs/pdf/DAS_V2.1_PCB_Layers.pdf](docs/pdf/DAS_V2.1_PCB_Layers.pdf)** | Revisão de Layout / Bancada | Camadas da PCB (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `SilkS` e `Fab`) em PDF multipágina |
 | **[firmware/README.md](firmware/README.md)** | Firmware | Requisitos críticos de boot (`UCPD_DBDIS`, SWD-only, DMA SRAM, `BMI088`) e plano de códigos de teste isolados |
