@@ -138,7 +138,9 @@ DAS V2/
 │   ├── images/                            # Renders 3D e fotos da revisão atual (V2.1)
 │   └── archive/                           # Histórico visual: images_v1/ (renders + foto V1) e images_v2_0/
 └── firmware/                              # Firmware modular em Zephyr RTOS
-    ├── README.md                          # Guia de instalação (Windows/WSL2/Linux), DFU USB-C e comandos Shell
+    ├── README.md                          # Arquitetura, gravação DFU USB-C e manual de comandos Shell
+    ├── SETUP.md                           # Guia completo de instalação (Windows/Linux/WSL2 + troubleshooting)
+    ├── tools/                             # Scripts PowerShell de setup e build rápido no Windows
     ├── west.yml                           # Manifesto Zephyr v4.1.0 (cmsis, hal_stm32, fatfs)
     ├── boards/ita/das_v2_1/               # Custom board (DTS, pinctrl, board.c com UCPD_DBDIS)
     └── app/src/modules/                   # 8 módulos C independentes (dfu, ui, imu, baro/mag, gnss, sd, can, rc)
@@ -160,4 +162,5 @@ DAS V2/
 | **[docs/GUIA_OPERACAO_RTK_PPK.md](docs/GUIA_OPERACAO_RTK_PPK.md)** | Operação de Voo / Solo | Arquitetura diferencial RTK/PPK, ponte *u-center* via `J201` e processamento `RTKLIB` |
 | **[docs/pdf/DAS_V2.1_Schematic.pdf](docs/pdf/DAS_V2.1_Schematic.pdf)** | Revisão Rápida (sem KiCad) | Esquemático completo (6 folhas hierárquicas com links clicáveis) |
 | **[docs/pdf/DAS_V2.1_PCB_Layers.pdf](docs/pdf/DAS_V2.1_PCB_Layers.pdf)** | Revisão de Layout / Bancada | Camadas da PCB (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `SilkS` e `Fab`) em PDF multipágina |
-| **[firmware/README.md](firmware/README.md)** | Firmware | Requisitos críticos de boot (`UCPD_DBDIS`, SWD-only, DMA SRAM, `BMI088`) e plano de códigos de teste isolados |
+| **[firmware/README.md](firmware/README.md)** | Firmware | Arquitetura em 2 camadas, gravação via USB-C DFU, manual de comandos do Shell e glossário Zephyr |
+| **[firmware/SETUP.md](firmware/SETUP.md)** | Novos Membros (Firmware) | Instalação passo a passo do Zephyr no Windows/Linux/WSL2, scripts automáticos e tabela de erros comuns |

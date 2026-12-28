@@ -43,74 +43,20 @@ Em uma placa soldada manualmente, manter o boot mínimo (apenas USB-C + Shell + 
 
 ---
 
-## 2. Instalação do Ambiente Zephyr (Escolha 1 Caminho)
+## 2. Instalação do Ambiente Zephyr
 
-### Opção A — Linux Nativo ou Windows + WSL2 (Ubuntu) *(Mais rápido para compilar)*
-1. Instale as dependências do sistema (Ubuntu 22.04/24.04):
-   ```bash
-   sudo apt update && sudo apt install -y git cmake ninja-build gperf ccache dfu-util \
-     device-tree-compiler wget python3-dev python3-pip python3-venv python3-tk xz-utils file
-   ```
-2. Crie um ambiente Python isolado e instale o `west`:
-   ```bash
-   python3 -m venv ~/zephyr-venv
-   source ~/zephyr-venv/bin/activate
-   pip install west
-   ```
-3. Inicialize o workspace usando o manifesto enxuto do repositório (`firmware/west.yml`):
-   ```bash
-   mkdir -p ~/das_zephyr_ws && cd ~/das_zephyr_ws
-   # Copie ou aponte para a pasta firmware/ deste repositório:
-   west init -l /caminho/para/DAS_V2/firmware
-   west update
-   west zephyr-export
-   pip install -r zephyr/scripts/requirements.txt
-   ```
-4. Instale o **Zephyr SDK** (apenas o compilador ARM, ~400 MB):
-   ```bash
-   west sdk install --toolchains arm-zephyr-eabi
-   ```
-*(Dica no WSL2: compile no WSL2 e grave o arquivo `build/zephyr/zephyr.bin` diretamente pelo Windows usando **STM32CubeProgrammer** ou `dfu-util.exe` — sem precisar configurar passthrough USB!)*
+> **Guia completo passo a passo (Windows Nativo, Linux/WSL2, scripts automáticos e troubleshooting de erros reais):** consulte **[firmware/SETUP.md](SETUP.md)**.
 
-### Opção B — Windows Nativo (Testado e Validado pela Equipe — Sem WSL!)
-> **Importante:** Crie o workspace em **`C:\zephyr_das`** (fora do OneDrive!) para evitar lentidão de sincronização e caminhos longos.
+Resumo rápido no Windows (a partir da raiz do repositório):
+```powershell
+# 1ª vez no PC (configura C:\zephyr_das, venv, Zephyr v4.1.0 e SDK ARM):
+.\firmware\tools\setup_windows.ps1
 
-1. Instale as dependências pelo PowerShell via `winget`:
-   ```powershell
-   winget install Kitware.CMake Ninja-build.Ninja oss-winget.gperf Python.Python.3.12 Git.Git oss-winget.dtc wget 7zip.7zip
-   ```
-2. Crie o workspace em `C:\zephyr_das`, linke a pasta `firmware/` do repositório e crie o `venv`:
-   ```powershell
-   New-Item -ItemType Directory -Force -Path C:\zephyr_das\manifest | Out-Null
-   New-Item -ItemType Junction -Path C:\zephyr_das\das-firmware -Target "C:\CAMINHO\DO\REPO\DAS V2\firmware"
-   Copy-Item C:\zephyr_das\das-firmware\west.yml C:\zephyr_das\manifest\west.yml
-   cd C:\zephyr_das
-   py -3.12 -m venv C:\zephyr_das\.venv
-   C:\zephyr_das\.venv\Scripts\Activate.ps1
-   pip install west
-   ```
-3. Baixe o Zephyr `v4.1.0` enxuto (`cmsis`, `hal_stm32`, `fatfs`):
-   ```powershell
-   west init -l C:\zephyr_das\manifest
-   west update
-   west zephyr-export
-   pip install -r C:\zephyr_das\zephyr\scripts\requirements.txt
-   ```
-4. Instale o **Zephyr SDK `0.17.0`** (apenas o compilador ARM):
-   ```powershell
-   curl.exe -L -o C:\zephyr_das\sdk_min.7z "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.0/zephyr-sdk-0.17.0_windows-x86_64_minimal.7z"
-   tar -xf C:\zephyr_das\sdk_min.7z -C C:\zephyr_das
-   Remove-Item C:\zephyr_das\sdk_min.7z
-   $env:Path += ";C:\Program Files\7-Zip"
-   cmd /c "cd /d C:\zephyr_das\zephyr-sdk-0.17.0 && setup.cmd /t arm-zephyr-eabi /c"
-   ```
-5. Compile (em CMake 4.x no Windows, defina `ZEPHYR_TOOLCHAIN_VARIANT` e `ZEPHYR_SDK_INSTALL_DIR`):
-   ```powershell
-   $env:ZEPHYR_TOOLCHAIN_VARIANT = "zephyr"
-   $env:ZEPHYR_SDK_INSTALL_DIR = "C:\zephyr_das\zephyr-sdk-0.17.0"
-   west build -p always -b das_v2_1 C:\zephyr_das\das-firmware\app
-   ```
-   *(Nos builds seguintes após editar apenas arquivos `.c`, basta rodar `west build` — compila em ~2–5 segundos!)*
+# No dia a dia (compilação incremental ~3 s):
+.\firmware\tools\build.ps1
+# Após alterar .dts ou prj.conf:
+.\firmware\tools\build.ps1 -Clean
+```
 
 ---
 
@@ -201,6 +147,7 @@ Para qualquer membro da equipe adicionar funcionalidade sem mexer em DeviceTree:
 ---
 
 ## 7. Documentos Relacionados
+- **Guia de Instalação do Ambiente (Windows/Linux/WSL2):** [firmware/SETUP.md](SETUP.md)
 - **Pinout Completo e Requisitos de Hardware:** [docs/INTERFACES_AND_PINOUT.md](../docs/INTERFACES_AND_PINOUT.md)
 - **Roteiro de Bancada e Errata:** [docs/BRINGUP_AND_VALIDATION.md](../docs/BRINGUP_AND_VALIDATION.md)
 - **Operação GNSS RTK / PPK:** [docs/GUIA_OPERACAO_RTK_PPK.md](../docs/GUIA_OPERACAO_RTK_PPK.md)
