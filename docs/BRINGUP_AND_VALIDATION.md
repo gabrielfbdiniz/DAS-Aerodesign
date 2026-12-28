@@ -81,28 +81,28 @@ Com a placa **desenergizada** e sem nenhum periférico/cartão SD plugado, meça
 
 ---
 
-## Fase 3 — Gravação SWD, Clock HSE e Testes Modulares por Subsistema
+## Fase 3 — Gravação USB-C DFU / SWD, Clock HSE e Testes Modulares no Shell
 
-> **Estratégia recomendada para a equipe (Testes Isolados):** Criar **um firmware mínimo de teste por subsistema** (ex.: `01_blink_usb`, `02_imu_spi`, `03_baro_mag`, `04_gnss_bridge`, `05_sd_spi`, `06_can_loopback`, `07_rc_telem_ui`) é uma excelente prática de engenharia. Ela isola falhas de soldagem de bugs de software e permite validar a placa inteira usando apenas o ST-Link e um terminal serial no notebook (mesmo sem osciloscópio!).
+> **Estratégia adotada (`firmware/` em Zephyr RTOS):** O firmware base ([firmware/README.md](../firmware/README.md)) sobe **apenas o console USB-C (`das> `) e o heartbeat em `D202`** no boot, sem inicializar sensores automaticamente. Cada subsistema é testado sob demanda por comandos isolados no terminal — assim um sensor mal soldado nunca trava a placa nem impede de diagnosticar os demais.
 
-### 3.1 Conexão ST-Link e Validação do Cristal HSE (`Y201 16 MHz`)
-1. Conecte o ST-Link em `J202` (`1:3.3V / 2:SWDIO / 3:SWCLK / 4:GND / 5:NRST`) com a placa alimentada via USB-C.
-2. Abra o **STM32CubeProgrammer** e verifique se o chip `STM32G474RE` (512 KB Flash) é detectado via SWD.
-3. **Teste indireto do cristal HSE sem osciloscópio:** grave o firmware mínimo `01_blink_usb` configurado com **HSE `16 MHz` → PLL `170 MHz`** (sem fallback para HSI) + **USB-CDC** + piscar `D202` (`PC13`) a `1 Hz`.
-   - Se `HAL_RCC_OscConfig()` retornar `HAL_OK`, `D202` piscar exatamente a `1 Hz` e o PC enumerar a porta COM virtual USB-CDC sem erros por `> 10 minutos`, o cristal `Y201` (`16 MHz`), `C201`/`C202` (`15 pF`) e a interface USB (`J201` + `U202`) estão eletricamente validados!
-4. Teste também o bootloader ROM USB DFU: segure `SW201` (`BOOT0`), pressione e solte `SW202` (`RESET`), solte `SW201` → o PC deve detectar `STM32 BOOTLOADER` no USB.
+### 3.1 Primeira Gravação (USB-C DFU ou ST-Link) e Validação do Cristal HSE (`Y201 16 MHz`)
+1. **Via USB-C DFU (sem ST-Link):** segure **`SW201` (`BOOT0`)** → pressione e solte **`SW202` (`RESET`)** → solte `SW201` → o PC deve detectar **`STM32 BOOTLOADER`** na USB-C (`J201`). Grave `zephyr.bin` com `dfu-util` ou **STM32CubeProgrammer**. *(Alternativamente, conecte o ST-Link em `J202` `1:3.3V / 2:SWDIO / 3:SWCLK / 4:GND / 5:NRST`.)*
+2. **Teste indireto do cristal HSE sem osciloscópio:** o firmware `das_v2_1` configura obrigatoriamente **HSE `16 MHz` → PLL `170 MHz`** (sem fallback para HSI) e abre a porta serial virtual USB-C (`DAS V2.1 AeroDesign ITA`).
+   - Se o LED azul `D202` (`PC13`) piscar a `1 Hz`, a porta COM enumerar no PC e o comando `das info` responder `SYSCLK: 170000000 Hz` de forma estável por `> 10 minutos`, o cristal `Y201` (`16 MHz`), `C201`/`C202` (`15 pF`) e a interface USB (`J201` + `U202`) estão eletricamente validados!
+3. Teste também o salto por software para gravação USB-C: digite **`das dfu`** → a placa deve reaparecer imediatamente como `STM32 BOOTLOADER`.
 
-### 3.2 Matriz de Validação Funcional por Subsistema
+### 3.2 Matriz de Validação Funcional por Subsistema (Comandos do Shell `das> `)
 
-| Teste | Firmware Sugerido | Procedimento de Bancada | Critério de Aprovação (Esperado) | Resultado Medido | Status |
+| Teste | Comando(s) no Shell (`das> `) | Procedimento de Bancada | Critério de Aprovação (Esperado) | Resultado Medido | Status |
 | :---: | :--- | :--- | :--- | :--- | :---: |
-| **T1** | `01_clock_usb_ui` | HSE `16 MHz` → `170 MHz`, USB-CDC, `D202` (`PC13`), `D203` (`SK6812MINI`), `BZ201` (`PA1` PWM `2,7 kHz`) | Porta COM enumera e permanece estável `> 10 min`; LED azul pisca a `1 Hz`; RGB alterna R/G/B; buzzer emite tom limpo | `___` | `[ ]` |
-| **T2** | `02_imu_spi` | Ler registradores ID em `SPI2` (`1–4 MHz`) para `U301` e `U302` *(lembrar pulso dummy em `PC6` p/ `BMI088` Accel)* | `ICM-42688-P` `WHO_AM_I` (`0x75`) = **`0x47`**; `BMI088` Accel (`0x00`) = **`0x1E`**; `BMI088` Gyro (`0x00`) = **`0x0F`**; módulo da gravidade `≈ 1,00 g` em repouso e interrupções EXTI disparando | `___` | `[ ]` |
-| **T3** | `03_baro_mag_i2c` | Escanear `I2C1` (`PA15/PB7`, SWD-only) e ler `U303` e `U304` | Scan encontra **`0x77`** (`MS5611`) e **`0x0C`** (`IST8310`); `MS5611` lê pressão coerente com SJC (`~940–950 hPa` @ ~600 m) e temp. ambiente; `IST8310` `WAI` (`0x00`) = **`0x10`** e responde ao giro da placa | `___` | `[ ]` |
-| **T4** | `04_gnss_bridge` | Ponte USB-CDC ↔ `USART1` (`PA9/PA10`, `38400 bps` padrão ZED-F9P); ligar antena ativa em `J401` ao ar livre | *u-center* reconhece `ZED-F9P-02B`, exibe versão de firmware e satélites L1/L2 ($C/N_0 > 35\text{ dB-Hz}$); `D403` (`PPS_YEL`) pisca a `1 Hz`; `PA0` captura pulsos de `1 s`; `PB2` reseta o módulo | `___` | `[ ]` |
-| **T5** | `05_microsd_spi` | Inserir cartão FAT32 em `J501`, testar `PC5` (`SD_DET`) e gravar/reler arquivo de `1 MB` via `SPI1` + DMA | `SD_DET` muda de `1` (sem cartão) para `0` (com cartão); arquivo gravado e verificado byte-a-byte no PC sem erros de CRC | `___` | `[ ]` |
-| **T6** | `06_dual_can` | Chamar `HAL_PWREx_DisableUCPDDeadBattery()`; testar `FDCAN2` (`J502`) ↔ `FDCAN3` (`J503`) com cabo cruzado `H-H / L-L` e `JP501–JP504` fechados (ou contra VESC) | Sem `UCPD_DBDIS` verificar risco; com `UCPD_DBDIS=1`, troca de quadros CAN `500 kbps` / `1 Mbps` entre `CAN1` e `CAN2` com `0` erros de barramento | `___` | `[ ]` |
-| **T7** | `07_rc_telem_ext` | Loopback `TX↔RX` em `J505` (`USART2`), `J506` (`LPUART1`), `J504` (`USART3`, testar também `RXINV` com receptor SBUS/CRSF) e scan em `J301`/`J302` (`I2C2/3`) + `J303` (`SPI3`) | Loopback 100% sem perda; receptor RC decodifica canais no terminal; sensores externos detectados em `J301/J302/J303` | `___` | `[ ]` |
+| **T0** | `das info` / `das dfu` | Conferir clock `170 MHz`, estabilidade USB-CDC `> 10 min` e reentrada em DFU por software | `SYSCLK = 170000000 Hz`, porta COM estável e reenumeração como `STM32 BOOTLOADER` | `___` | `[ ]` |
+| **T1** | `das ui test` | Executar sequência automática em `D202` (`PC13`), `D203` (`SK6812MINI`) e `BZ201` (`PA1` PWM) | RGB alterna R → G → B → Off; buzzer emite bip limpo a `2,7 kHz`; `D202` pisca a `1 Hz` | `___` | `[ ]` |
+| **T2** | `das imu status`<br>`das imu read` | Consultar `U301` (`ICM-42688-P`) e `U302` (`BMI088` Accel+Gyro) em `SPI2` | Todos `OK`; módulo da gravidade `|g| ≈ 1,00` em repouso em ambas as IMUs; valores reagem ao girar a placa | `___` | `[ ]` |
+| **T3** | `i2c scan i2c@40005400`<br>`das baro` / `das mag` | Varrer `I2C1` (`PA15/PB7`) e ler `U303` (`MS5611`) e `U304` (`IST8310`) | Scan encontra **`0x77`** e **`0x0C`**; `MS5611` lê pressão coerente (`~940–950 hPa` em SJC); `IST8310` retorna `WAI=0x10` e `|B|` coerente (`~23–50 µT`) | `___` | `[ ]` |
+| **T4** | `das gnss dump`<br>`das gnss pps`<br>`das gnss bridge` | Ler `USART1` (`PA9/PA10`), testar reset (`das gnss reset`), ligar antena ativa em `J401` ao ar livre e abrir no *u-center* via `das gnss bridge` | `dump` exibe pacotes NMEA; *u-center* reconhece `ZED-F9P-02B` com satélites L1/L2 ($C/N_0 > 35\text{ dB-Hz}$); `D403` (`PPS_YEL`) pisca `1 Hz` e `das gnss pps` conta `5` pulsos em `5 s` | `___` | `[ ]` |
+| **T5** | `das sd detect`<br>`das sd test` | Inserir cartão FAT32 em `J501`, conferir `PC5` (`SD_DET`) e rodar gravação/leitura `16 KB` | `SD_DET` muda `AUSENTE → INSERIDO`; `das sd test` grava e verifica `/SD:/das_test.bin` sem erros | `___` | `[ ]` |
+| **T6** | `das can status`<br>`das can loopback` | Ligar cabo `H-H / L-L` entre `J502` (`CAN1`) e `J503` (`CAN2`) com `JP501–JP504` fechados (ou escutar VESC via `das can monitor 1 10`) | `LOOPBACK DUAL CAN OK!` (valida `UCPD_DBDIS` em `board.c`, `U501`, `U502`, `J502` e `J503`) | `___` | `[ ]` |
+| **T7** | `das rc sbus 5`<br>`das uart loopback telem`<br>`das uart loopback exp` | Conectar receptor FrSky/Futaba (`SBUS`) em `J504` pino 3; testar loopback `TX↔RX` em `J505` e `J506` | `das rc sbus` exibe os canais variando ao mexer os sticks (`FS:0 LOST:0`); loopbacks de `J505` e `J506` retornam `OK` | `___` | `[ ]` |
 
 ---
 

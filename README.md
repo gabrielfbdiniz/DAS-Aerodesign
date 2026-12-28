@@ -12,7 +12,7 @@ Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a e
 | **Layout PCB 4 Camadas** | 🟢 Concluído | `60 × 100 mm`, stackup `JLC04161H-3313` ENIG, paridade 100% com esquemático |
 | **Fabricação & Montagem** | 🟡 Pendente | Pré-envio de Gerbers; montagem prevista manualmente (chapa aquecedora + ferro) |
 | **Bring-up em Bancada** | ⬜ Pendente | Roteiro pronto em [docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md) |
-| **Firmware Embarcado** | ⬜ Pendente | Planejado com testes isolados por subsistema (ver [firmware/README.md](firmware/README.md)) |
+| **Firmware Embarcado** | 🟡 Base Estruturada | Base modular em **Zephyr RTOS** (`boards/ita/das_v2_1/` + 8 módulos de *bring-up* via Shell USB-C — ver [firmware/README.md](firmware/README.md)) |
 
 ---
 
@@ -118,8 +118,11 @@ DAS V2/
 │   ├── pdf/                               # PDFs exportados do KiCad 10 (esquemático e camadas PCB)
 │   ├── images/                            # Renders 3D da V2.1 e fotos da V1
 │   └── archive/                           # Artefatos históricos (renders V2.0)
-└── firmware/
-    └── README.md                          # Requisitos de boot, plano de testes modulares e stack
+└── firmware/                              # Firmware modular em Zephyr RTOS
+    ├── README.md                          # Guia de instalação (Windows/WSL2/Linux), DFU USB-C e comandos Shell
+    ├── west.yml                           # Manifesto Zephyr v4.1.0 (cmsis, hal_stm32, fatfs)
+    ├── boards/ita/das_v2_1/               # Custom board (DTS, pinctrl, board.c com UCPD_DBDIS)
+    └── app/src/modules/                   # 8 módulos C independentes (dfu, ui, imu, baro/mag, gnss, sd, can, rc)
 ```
 
 ---

@@ -1,0 +1,17 @@
+# Configuracao padrao minima de hardware da placa DAS V2.1
+# Opcoes especificas da aplicacao ficam em app/prj.conf
+
+CONFIG_SOC_SERIES_STM32G4X=y
+CONFIG_SOC_STM32G474XX=y
+
+# Perifericos basicos sempre disponiveis na placa
+CONFIG_CLOCK_CONTROL=y
+CONFIG_PINCTRL=y
+CONFIG_GPIO=y
+CONFIG_SERIAL=y
+CONFIG_CONSOLE=y
+CONFIG_UART_CONSOLE=y
+
+# Gera automaticamente .bin e .hex para gravacao via USB-C DFU / STM32CubeProgrammer
+CONFIG_BUILD_OUTPUT_BIN=y
+CONFIG_BUILD_OUTPUT_HEX=y

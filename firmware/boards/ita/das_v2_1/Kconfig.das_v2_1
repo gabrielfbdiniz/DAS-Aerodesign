@@ -1,0 +1,3 @@
+# Seleciona o silicio exato da placa DAS V2.1 (U201 = STM32G474RET6, LQFP-64)
+config BOARD_DAS_V2_1
+	select SOC_STM32G474XX

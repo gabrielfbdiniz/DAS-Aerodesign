@@ -1,0 +1,6 @@
+# Registra o diretorio firmware/ como um modulo Zephyr para que o comando
+# "west build -b das_v2_1 app" encontre automaticamente boards/ita/das_v2_1/
+name: das_v2_firmware
+build:
+  settings:
+    board_root: .

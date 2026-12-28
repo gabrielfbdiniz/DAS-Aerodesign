@@ -31,8 +31,8 @@ flowchart TD
 
 Para configurar ou inspecionar o `U401` pelo software oficial **u-center** no PC:
 1. Conecte o cabo USB-C em **`J201`**;
-2. Grave no `STM32G474RET6` (`U201`) o firmware de teste **`04_gnss_bridge`** (ponte transparente **USB-CDC ↔ `USART1`** nos pinos `PA9`/`PA10`, `38400 bps` padrão de fábrica do `ZED-F9P`);
-3. Abra a porta COM virtual correspondente no *u-center*.
+2. Abra o terminal serial na porta COM da placa (`DAS V2.1 AeroDesign ITA`) e digite **`das gnss bridge`** (ativa a ponte transparente **USB-CDC ↔ `USART1`** nos pinos `PA9`/`PA10`, `38400 bps` padrão de fábrica do `ZED-F9P`);
+3. Feche o terminal serial e abra a mesma porta COM no *u-center* (para sair do modo ponte, pressione `SW202` `RESET`).
 
 ---
 
@@ -43,7 +43,7 @@ O `ZED-F9P-02B` não possui variante física diferente para Base ou Rover; o mod
 ### Procedimento Operacional (Modo Base):
 1. **Alimentação:** conectar USB-C (`J201`) a um notebook ou *powerbank* `5 V` (ou bateria 2S–4S em `J101`).
 2. **Antena:** rosquear antena GNSS ativa multibanda L1/L2 (`3,3 V`, `50 Ω`) no conector SMA **`J401`** montada em tripé estável com céu aberto.
-3. **Configuração via *u-center* (usando ponte `04_gnss_bridge`):**
+3. **Configuração via *u-center* (usando `das gnss bridge`):**
    - `View → Configuration View → TMODE3`: selecionar **Survey-In** (*Minimum Duration*: `180 s`, *Position Accuracy Limit*: `2,0 m`);
    - Habilitar mensagens RTCM3 na `UART2` (`J402`) ou `UART1` conforme o rádio usado:
      - `1005` (posição da base) a cada `5 s`;
@@ -105,6 +105,12 @@ flowchart TB
 
 ---
 
-## 7. Exemplos de Uso e Códigos de Teste (A Preencher com o Firmware)
+## 7. Comandos de Teste no Firmware Zephyr
 
-> **Espaço reservado:** Conforme a equipe desenvolver e validar os firmwares de teste em `firmware/`, documentar aqui os presets de configuração `.txt` do *u-center* (taxa `10 Hz` NAV-PVT + `RAWX`/`SFRBX`, baud rate `115200`/`460800 bps`) e o comando de uso da ponte `04_gnss_bridge`.
+Os comandos de diagnóstico do `U401` já estão implementados em [firmware/app/src/modules/mod_gnss.c](../firmware/app/src/modules/mod_gnss.c):
+- `das gnss reset` — pulsa reset de hardware (`PB2`);
+- `das gnss dump 5` — exibe linhas NMEA recebidas na `USART1`;
+- `das gnss pps 5` — conta pulsos `1 Hz` no pino `PA0`;
+- `das gnss bridge` — ativa a ponte transparente USB-C ↔ `USART1` para configuração no *u-center*.
+
+*(Espaço reservado para anexar os presets `.txt` do u-center — taxa `10 Hz` NAV-PVT + `RAWX`/`SFRBX` — após a validação em bancada.)*

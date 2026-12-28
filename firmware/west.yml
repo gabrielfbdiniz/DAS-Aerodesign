@@ -1,0 +1,23 @@
+# Manifesto West (Zephyr RTOS) — DAS V2.1 (AeroDesign ITA)
+#
+# Usamos "import: name-allowlist" para baixar APENAS o Zephyr + modulos
+# necessarios para STM32G4 e FatFs (evitando baixar ~8 GB de drivers de
+# fabricantes que nao usamos).
+
+manifest:
+  self:
+    path: das-firmware
+
+  remotes:
+    - name: zephyrproject-rtos
+      url-base: https://github.com/zephyrproject-rtos
+
+  projects:
+    - name: zephyr
+      remote: zephyrproject-rtos
+      revision: v4.1.0
+      import:
+        name-allowlist:
+          - cmsis
+          - hal_stm32
+          - fatfs

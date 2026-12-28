@@ -1,0 +1,8 @@
+# Metadados da placa no Hardware Model v2 (HWMv2) do Zephyr
+# Permite compilar com: west build -b das_v2_1 app
+board:
+  name: das_v2_1
+  full_name: AeroDesign ITA DAS V2.1 (STM32G474RET6)
+  vendor: ita
+  socs:
+    - name: stm32g474xx
