@@ -12,7 +12,7 @@ Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a e
 | **Layout PCB 4 Camadas** | 🟢 Concluído | `60 × 100 mm`, stackup `JLC04161H-3313` ENIG, paridade 100% com esquemático |
 | **Fabricação & Montagem** | 🟡 Pendente | Pré-envio de Gerbers; montagem prevista manualmente (chapa aquecedora + ferro) |
 | **Bring-up em Bancada** | ⬜ Pendente | Roteiro pronto em [docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md) |
-| **Firmware Embarcado** | 🟡 Base Estruturada | Base modular em **Zephyr RTOS** (`boards/ita/das_v2_1/` + 8 módulos de *bring-up* via Shell USB-C — ver [firmware/README.md](firmware/README.md)) |
+| **Firmware Embarcado** | 🟢 Build Validado (`Zephyr 4.1`) | Compilando com `0` erros (`31,4%` Flash / `35,7%` RAM), 8 módulos de *bring-up* via Shell USB-C — testes em hardware pendentes ([firmware/README.md](firmware/README.md)) |
 
 ---
 

@@ -1,8 +1,6 @@
 # Configuracao padrao minima de hardware da placa DAS V2.1
+# (SOC_STM32G474XX e SOC_SERIES_STM32G4X ja sao selecionados via Kconfig.das_v2_1)
 # Opcoes especificas da aplicacao ficam em app/prj.conf
-
-CONFIG_SOC_SERIES_STM32G4X=y
-CONFIG_SOC_STM32G474XX=y
 
 # Perifericos basicos sempre disponiveis na placa
 CONFIG_CLOCK_CONTROL=y

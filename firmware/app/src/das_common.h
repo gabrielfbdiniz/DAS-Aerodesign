@@ -11,10 +11,9 @@
 #define DAS_FW_VERSION "0.1.0-bringup"
 
 /*
- * Declaracao do subcomando raiz "das" compartilhado por todos os modulos.
- * Cada arquivo em src/modules/ usa SHELL_SUBCMD_ADD((das), ...) ou registra
- * seus comandos no menu principal "das", mantendo cada subsistema independente!
+ * Cada arquivo em src/modules/ usa SHELL_SUBCMD_ADD((das), ...) para registrar
+ * automaticamente seus comandos na secao de linker do menu raiz "das" criado
+ * em main.c (sem precisar declarar extern!).
  */
-SHELL_SUBCMD_SET_EXTERN(das_root_cmds);
 
 #endif /* DAS_COMMON_H_ */

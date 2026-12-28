@@ -25,7 +25,7 @@
 
 LOG_MODULE_REGISTER(das_main, LOG_LEVEL_INF);
 
-/* Define o conjunto de subcomandos raiz "das" (preenchido por src/modules/*.c) */
+/* Define o conjunto de subcomandos raiz "das" (preenchido pelos modulos em src/modules/) */
 SHELL_SUBCMD_SET_CREATE(das_root_cmds, (das));
 SHELL_CMD_REGISTER(das, &das_root_cmds, "Comandos de diagnostico e operacao do DAS V2.1", NULL);
 

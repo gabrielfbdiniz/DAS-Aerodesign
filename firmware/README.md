@@ -1,6 +1,6 @@
 # Firmware — DAS V2.1 (`Zephyr RTOS` + `STM32G474RET6`)
 
-**Status Atual:** 🟡 **Base modular em Zephyr RTOS estruturada** (custom board `das_v2_1` + 8 módulos de *bring-up* com *Zephyr Shell* via USB-C — aguardando compilação local com Zephyr SDK e validação física na placa montada).
+**Status Atual:** 🟢 **Compilando com 0 erros (`Zephyr v4.1.0` + `SDK 0.17.0`)** — `zephyr.bin` gerado para `das_v2_1` (`FLASH: 164,7 KB / 512 KB = 31,4%` | `RAM: 46,8 KB / 128 KB = 35,7%`), aguardando gravação e validação física na placa montada.
 
 > **Fonte única de pinagem, conectores, endereços I2C/SPI e orçamento de corrente:** consulte **[docs/INTERFACES_AND_PINOUT.md](../docs/INTERFACES_AND_PINOUT.md)**.
 
@@ -72,9 +72,45 @@ Em uma placa soldada manualmente, manter o boot mínimo (apenas USB-C + Shell + 
    ```
 *(Dica no WSL2: compile no WSL2 e grave o arquivo `build/zephyr/zephyr.bin` diretamente pelo Windows usando **STM32CubeProgrammer** ou `dfu-util.exe` — sem precisar configurar passthrough USB!)*
 
-### Opção B — Windows Nativo (Sem WSL — Recomendado via VS Code)
-1. Instale a extensão **Zephyr Workbench** no VS Code (ela automatiza o download do `west`, `cmake`, `ninja`, Python e do *Zephyr SDK ARM* no Windows);
-2. Alternativamente, siga o guia oficial *"Getting Started — Windows"* da Zephyr (`winget install Kitware.CMake Ninja-build.Ninja ...` + `pip install west`) e rode os mesmos comandos `west init -l ...` / `west update` / `west sdk install --toolchains arm-zephyr-eabi`.
+### Opção B — Windows Nativo (Testado e Validado pela Equipe — Sem WSL!)
+> **Importante:** Crie o workspace em **`C:\zephyr_das`** (fora do OneDrive!) para evitar lentidão de sincronização e caminhos longos.
+
+1. Instale as dependências pelo PowerShell via `winget`:
+   ```powershell
+   winget install Kitware.CMake Ninja-build.Ninja oss-winget.gperf Python.Python.3.12 Git.Git oss-winget.dtc wget 7zip.7zip
+   ```
+2. Crie o workspace em `C:\zephyr_das`, linke a pasta `firmware/` do repositório e crie o `venv`:
+   ```powershell
+   New-Item -ItemType Directory -Force -Path C:\zephyr_das\manifest | Out-Null
+   New-Item -ItemType Junction -Path C:\zephyr_das\das-firmware -Target "C:\CAMINHO\DO\REPO\DAS V2\firmware"
+   Copy-Item C:\zephyr_das\das-firmware\west.yml C:\zephyr_das\manifest\west.yml
+   cd C:\zephyr_das
+   py -3.12 -m venv C:\zephyr_das\.venv
+   C:\zephyr_das\.venv\Scripts\Activate.ps1
+   pip install west
+   ```
+3. Baixe o Zephyr `v4.1.0` enxuto (`cmsis`, `hal_stm32`, `fatfs`):
+   ```powershell
+   west init -l C:\zephyr_das\manifest
+   west update
+   west zephyr-export
+   pip install -r C:\zephyr_das\zephyr\scripts\requirements.txt
+   ```
+4. Instale o **Zephyr SDK `0.17.0`** (apenas o compilador ARM):
+   ```powershell
+   curl.exe -L -o C:\zephyr_das\sdk_min.7z "https://github.com/zephyrproject-rtos/sdk-ng/releases/download/v0.17.0/zephyr-sdk-0.17.0_windows-x86_64_minimal.7z"
+   tar -xf C:\zephyr_das\sdk_min.7z -C C:\zephyr_das
+   Remove-Item C:\zephyr_das\sdk_min.7z
+   $env:Path += ";C:\Program Files\7-Zip"
+   cmd /c "cd /d C:\zephyr_das\zephyr-sdk-0.17.0 && setup.cmd /t arm-zephyr-eabi /c"
+   ```
+5. Compile (em CMake 4.x no Windows, defina `ZEPHYR_TOOLCHAIN_VARIANT` e `ZEPHYR_SDK_INSTALL_DIR`):
+   ```powershell
+   $env:ZEPHYR_TOOLCHAIN_VARIANT = "zephyr"
+   $env:ZEPHYR_SDK_INSTALL_DIR = "C:\zephyr_das\zephyr-sdk-0.17.0"
+   west build -p always -b das_v2_1 C:\zephyr_das\das-firmware\app
+   ```
+   *(Nos builds seguintes após editar apenas arquivos `.c`, basta rodar `west build` — compila em ~2–5 segundos!)*
 
 ---
 
