@@ -13,6 +13,7 @@ Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a e
 | **Fabricação & Montagem** | 🟡 Pendente | Pré-envio de Gerbers; montagem prevista manualmente (chapa aquecedora + ferro) |
 | **Bring-up em Bancada** | ⬜ Pendente | Roteiro pronto em [docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md) |
 | **Firmware Embarcado** | 🟢 Build Validado (`Zephyr 4.1`) | Compilando com `0` erros (`31,4%` Flash / `35,7%` RAM), 8 módulos de *bring-up* via Shell USB-C — testes em hardware pendentes ([firmware/README.md](firmware/README.md)) |
+| **Software de Solo & Pós-Proc.** | 🟢 Base Funcional (Offline) | Protocolo binário v1 (`CRC-16`), simulador de voo, app local 100% offline (Pista/Pós-proc/Bancada) e exportação `.csv` para Julia/Python ([software/README.md](software/README.md)) |
 
 ---
 
@@ -134,16 +135,22 @@ DAS V2/
 │   ├── BRINGUP_AND_VALIDATION.md          # Roteiro de bancada (multímetro + testes modulares) e Errata
 │   ├── MANUFACTURING_AND_ONBOARDING.md    # Stackup JLCPCB, soldagem manual (hot plate) e guia KiCad 10
 │   ├── GUIA_OPERACAO_RTK_PPK.md           # Operação GNSS RTK / PPK e ponte u-center
+│   ├── PROTOCOL_AND_LOG_FORMAT.md         # Contrato único binário (MicroSD .bin + telemetria RF + CSV)
 │   ├── pdf/                               # PDFs exportados do KiCad 10 (esquemático e camadas PCB)
 │   ├── images/                            # Renders 3D e fotos da revisão atual (V2.1)
 │   └── archive/                           # Histórico visual: images_v1/ (renders + foto V1) e images_v2_0/
-└── firmware/                              # Firmware modular em Zephyr RTOS
-    ├── README.md                          # Arquitetura, gravação DFU USB-C e manual de comandos Shell
-    ├── SETUP.md                           # Guia completo de instalação (Windows/Linux/WSL2 + troubleshooting)
-    ├── tools/                             # Scripts PowerShell de setup e build rápido no Windows
-    ├── west.yml                           # Manifesto Zephyr v4.1.0 (cmsis, hal_stm32, fatfs)
-    ├── boards/ita/das_v2_1/               # Custom board (DTS, pinctrl, board.c com UCPD_DBDIS)
-    └── app/src/modules/                   # 8 módulos C independentes (dfu, ui, imu, baro/mag, gnss, sd, can, rc)
+├── firmware/                              # Firmware modular em Zephyr RTOS
+│   ├── README.md                          # Arquitetura, gravação DFU USB-C e manual de comandos Shell
+│   ├── SETUP.md                           # Guia completo de instalação (Windows/Linux/WSL2 + troubleshooting)
+│   ├── tools/                             # Scripts PowerShell de setup e build rápido no Windows
+│   ├── west.yml                           # Manifesto Zephyr v4.1.0 (cmsis, hal_stm32, fatfs)
+│   ├── boards/ita/das_v2_1/               # Custom board (DTS, pinctrl, board.c com UCPD_DBDIS)
+│   └── app/src/                           # das_protocol.h + 8 módulos C independentes (dfu, ui, imu, baro/mag, gnss, sd, can, rc)
+└── software/                              # Estação de Solo & Pós-Processamento (Python, 100% offline)
+    ├── README.md                          # Instalação e uso na pista / pós-voo
+    ├── app.py                             # Interface web local (Pista/Telemetria, Pós-Proc CSV, Bancada USB-C)
+    ├── cli_export.py                      # Conversor rápido .bin -> .csv via terminal (Julia/Python)
+    └── das_core/                          # Protocolo binário, simulador, FFT, exportação CSV e pyserial
 ```
 
 ---
@@ -162,5 +169,7 @@ DAS V2/
 | **[docs/GUIA_OPERACAO_RTK_PPK.md](docs/GUIA_OPERACAO_RTK_PPK.md)** | Operação de Voo / Solo | Arquitetura diferencial RTK/PPK, ponte *u-center* via `J201` e processamento `RTKLIB` |
 | **[docs/pdf/DAS_V2.1_Schematic.pdf](docs/pdf/DAS_V2.1_Schematic.pdf)** | Revisão Rápida (sem KiCad) | Esquemático completo (6 folhas hierárquicas com links clicáveis) |
 | **[docs/pdf/DAS_V2.1_PCB_Layers.pdf](docs/pdf/DAS_V2.1_PCB_Layers.pdf)** | Revisão de Layout / Bancada | Camadas da PCB (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `SilkS` e `Fab`) em PDF multipágina |
+| **[docs/PROTOCOL_AND_LOG_FORMAT.md](docs/PROTOCOL_AND_LOG_FORMAT.md)** | Firmware & Software | Contrato único byte a byte: pacotes binários do MicroSD (`.bin`), telemetria RF, comandos remotos e padrão `.csv` |
 | **[firmware/README.md](firmware/README.md)** | Firmware | Arquitetura em 2 camadas, gravação via USB-C DFU, manual de comandos do Shell e glossário Zephyr |
 | **[firmware/SETUP.md](firmware/SETUP.md)** | Novos Membros (Firmware) | Instalação passo a passo do Zephyr no Windows/Linux/WSL2, scripts automáticos e tabela de erros comuns |
+| **[software/README.md](software/README.md)** | Pista, Aero, Estruturas | Estação de Solo 100% offline, calibração remota sem abrir o avião, FFT de vibração e exportação `.csv` para Julia/Python |

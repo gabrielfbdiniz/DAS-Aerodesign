@@ -1,0 +1,6 @@
+# Dependencias do DAS V2.1 Ground Suite (100% offline apos instalacao)
+streamlit>=1.36,<2.0
+plotly>=5.22,<6.0
+numpy>=1.26,<3.0
+pandas>=2.2,<3.0
+pyserial>=3.5,<4.0

@@ -48,3 +48,9 @@ cmake-build-*/
 *.su
 *.cyclo
 *.list
+
+# Software de Solo e Pos-processamento (nunca commitar venv nem logs pesados de voo!)
+software/.venv/
+software/flight_logs/
+software/exports/
+*.ubx
