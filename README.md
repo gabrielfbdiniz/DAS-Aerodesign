@@ -22,7 +22,25 @@ Placa de aviônica embarcada e aquisição de dados de voo desenvolvida para a e
 | :---: | :---: | :---: |
 | ![DAS V2.1 Top](docs/images/das_v2_1_top.png) | ![DAS V2.1 Bottom](docs/images/das_v2_1_bottom.png) | ![DAS V2.1 Iso](docs/images/das_v2_1_iso.png) |
 
-*(Renders gerados diretamente a partir de `hardware/DAS_V2.kicad_pcb` via KiCad 10 CLI. Renders históricos da revisão intermediária V2.0 foram arquivados em `docs/archive/images_v2_0/`.)*
+*(Renders gerados diretamente a partir de `hardware/DAS_V2.kicad_pcb` via KiCad 10 CLI. Renders históricos das gerações anteriores estão arquivados em `docs/archive/images_v1/` e `docs/archive/images_v2_0/`.)*
+
+---
+
+## Evolução do Projeto (`V1.0` → `V2.0` → `V2.1`)
+
+A revisão **DAS V2.1** é resultado direto da auditoria forense da primeira geração física ([`Equipe-AeroDesign-ITA/DAS-KiCad`](https://github.com/Equipe-AeroDesign-ITA/DAS-KiCad), Fev/2025), cujas 2 placas montadas falharam em bancada antes de voar:
+
+| `DAS V1.0` *(Fev/2025 — Fabricada)* | `DAS V2.0` *(Nov/2026 — Rascunho)* | `DAS V2.1` *(Dez/2026 — Atual)* |
+| :---: | :---: | :---: |
+| ![DAS V1.0 Top](docs/archive/images_v1/das_v1_top.png) | ![DAS V2.0 Top](docs/archive/images_v2_0/das_v2_top.png) | ![DAS V2.1 Top](docs/images/das_v2_1_top.png) |
+
+*(A foto real da placa V1 montada será exibida junto aos renders em `docs/archive/images_v1/das_v1_montada.jpg` — ver [docs/V1_POSTMORTEM.md](docs/V1_POSTMORTEM.md#11-visualização-da-pcb-v1-renders-3d--foto-real-montada).)*
+
+| Geração | Período / Repo | Principais Características | Desfecho e Lições Incorporadas |
+| :---: | :--- | :--- | :--- |
+| **`V1.0`** | Jan–Fev/2025<br>`DAS-KiCad` (`d0882f0`) | 4L (`86,05 × 51,05 mm`), `STM32F103VET6`, `BNO055` + `BMP581`, `ZED-F9P`, `LD1117S50/33`, `46× 0402` | 🔴 **Falhou em bancada:** sem HSE/pull-up USB, `ZED-F9P V_USB` em `+5 V`, `Q1 FDN340P` com pinagem invertida, `LD1117` superaquecendo, ERC `450` / DRC `184` → [Post-Mortem completo](docs/V1_POSTMORTEM.md) |
+| **`V2.0`** | Nov/2026<br>`DAS-Aerodesign` (`95dac04`) | 4L (`50 × 90 mm`), `STM32G431`, `TPS563200`, `BNO055` + `MS5611` + `PCA9548`, 1× CAN, JST-PH verticais | ⚪ **Arquivada antes da fabricação:** gargalo de memória/1× CAN, conflito `BOOT0/CAN`, divisor em `V_USB`, sem PTC/OR-ing USB |
+| **`V2.1`** | Dez/2026<br>`DAS-Aerodesign` *(Atual)* | 4L `GND/GND` ENIG (`60 × 100 mm`), **`STM32G474RET6`**, **Buck `TPS54302` + OR-ing + Dual LDO + PTCs**, **Dual IMU SPI**, **`ZED-F9P` `V_USB=GND`**, **Dual CAN-FD**, **`RC_IN`**, **`0603+`** | 🟡 **Pronta para fabricação (`ERC = 0`, `DRC = 0`):** pacote de pedido fechado + base Zephyr RTOS pronta para *bring-up* → [Histórico completo](docs/CHANGELOG.md) |
 
 ---
 
@@ -109,15 +127,16 @@ DAS V2/
 │   ├── DAS_V2.pretty/                     # Footprints customizados (LogoAero)
 │   └── manufacturing/V2.1/                # Pacote de pedido: Gerbers ZIP (JLCPCB), BOM e POS
 ├── docs/                                  # Documentação de engenharia
+│   ├── CHANGELOG.md                       # Controle formal de versionamento e linha do tempo (V1 → V2.1)
 │   ├── INTERFACES_AND_PINOUT.md           # Referência única: MCU pin-mux, conectores, I2C/SPI, corrente
 │   ├── DESIGN_DECISIONS.md                # ADRs (decisões de arquitetura e trade-offs)
-│   ├── V1_POSTMORTEM.md                   # Análise forense das falhas da V1 e evolução V1 → V2.1
+│   ├── V1_POSTMORTEM.md                   # Auditoria forense do repositório V1 e evolução V1 → V2.1
 │   ├── BRINGUP_AND_VALIDATION.md          # Roteiro de bancada (multímetro + testes modulares) e Errata
 │   ├── MANUFACTURING_AND_ONBOARDING.md    # Stackup JLCPCB, soldagem manual (hot plate) e guia KiCad 10
 │   ├── GUIA_OPERACAO_RTK_PPK.md           # Operação GNSS RTK / PPK e ponte u-center
 │   ├── pdf/                               # PDFs exportados do KiCad 10 (esquemático e camadas PCB)
-│   ├── images/                            # Renders 3D da V2.1 e fotos da V1
-│   └── archive/                           # Artefatos históricos (renders V2.0)
+│   ├── images/                            # Renders 3D e fotos da revisão atual (V2.1)
+│   └── archive/                           # Histórico visual: images_v1/ (renders + foto V1) e images_v2_0/
 └── firmware/                              # Firmware modular em Zephyr RTOS
     ├── README.md                          # Guia de instalação (Windows/WSL2/Linux), DFU USB-C e comandos Shell
     ├── west.yml                           # Manifesto Zephyr v4.1.0 (cmsis, hal_stm32, fatfs)
@@ -131,9 +150,10 @@ DAS V2/
 
 | Documento | Público Principal | Conteúdo |
 | :--- | :--- | :--- |
+| **[docs/CHANGELOG.md](docs/CHANGELOG.md)** | Gestão / Continuidade | Controle formal de versionamento, matriz Hardware ↔ Firmware e linha do tempo completa (`V1.0` → `V2.0` → `V2.1`) |
 | **[docs/INTERFACES_AND_PINOUT.md](docs/INTERFACES_AND_PINOUT.md)** | Firmware, Chicotes, Hardware | Fonte única de verdade: 64 pinos do MCU, pinagem completa de todos os conectores, endereços I2C/SPI, jumpers CAN e orçamento de corrente |
 | **[docs/DESIGN_DECISIONS.md](docs/DESIGN_DECISIONS.md)** | Revisão Técnica, Novos Membros | Registro de decisões (ADRs): MCU, alimentação/OR-ing/PTC, Dual IMU, GNSS/RF, Dual CAN/RC, JST-PH no `B.Cu` e stackup 4L |
-| **[docs/V1_POSTMORTEM.md](docs/V1_POSTMORTEM.md)** | Continuidade da Equipe | Causas raiz das falhas reais na V1 (ausência de HSE, `V_USB` em `5 V`, `LD1117S50`, `0402`) e correções aplicadas na V2.1 |
+| **[docs/V1_POSTMORTEM.md](docs/V1_POSTMORTEM.md)** | Continuidade da Equipe | Auditoria forense do repositório `DAS-KiCad` (sem HSE/pull-up USB, `V_USB` em `5 V`, `Q1` com pinagem invertida, `LD1117`, `46× 0402`, ERC/DRC) e lições aplicadas na V2.1 |
 | **[docs/BRINGUP_AND_VALIDATION.md](docs/BRINGUP_AND_VALIDATION.md)** | Bancada / Laboratório | Procedimento seguro passo a passo (Nível 1: multímetro + USB-C + ST-Link; Nível 2: Lab ITA), matriz de testes modulares e tabela de Errata |
 | **[docs/MANUFACTURING_AND_ONBOARDING.md](docs/MANUFACTURING_AND_ONBOARDING.md)** | Fabricação, Montagem, Calouros | Parâmetros JLCPCB, guia de montagem manual (*hot plate* + ferro), integração mecânica na aeronave e checklist pré-Gerber no KiCad 10 |
 | **[hardware/manufacturing/V2.1/README.md](hardware/manufacturing/V2.1/README.md)** | Pedido / Compras | Pacote pronto de fabricação: ZIP Gerber JLCPCB, BOM pronta para Mouser (`64` itens + chicotes) e POS |

@@ -48,7 +48,7 @@ Adotar o **`STM32G474RET6`** (`U201`, encapsulamento **LQFP-64**, pitch `0,5 mm`
 ## ADR-02: Alimentação: Buck `TPS54302`, OR-ing, Dual LDO e PTCs (sem `VBAT_SENSE`)
 
 ### Contexto
-- Na V1, o regulador linear `LD1117S50` derrubando 12 V para 5 V operava com aquecimento severo e instabilidade por ESR baixo de capacitores cerâmicos.
+- Na V1 (`DAS-KiCad`), o estágio de entrada teve a pinagem do P-MOSFET `Q1` (`FDN340P`) invertida por uso do símbolo genérico `Simulation_SPICE:PMOS`, os reguladores lineares `LD1117S50`/`LD1117S33` superaqueciam e operavam com capacitores `0402` MLCC fora da faixa de estabilidade (`C15 = 1 µF`), o mux `TPS2116DRL` (`SOT-583-8`) era crítico para soldagem manual e `D7` (`WS2812B`) ficava sem alimentação na bateria (ver [V1_POSTMORTEM.md](V1_POSTMORTEM.md)).
 - A placa precisa operar em bancada via USB-C sem bateria e em voo via bateria LiPo 2S–4S (`7,4 V – 16,8 V`), com tolerância a falhas/curtos em chicotes externos sem derrubar o MCU em voo.
 
 ### Decisão
@@ -180,8 +180,8 @@ Adotar PCB de **4 camadas** no stackup padrão **JLCPCB `JLC04161H-3313`** (`1,6
 
 ### Alternativas Descartadas
 - **PCB 2 camadas:** inviável manter `50 Ω` em largura prática (`~3 mm` em `1,6 mm` FR4) e impossível garantir plano de retorno contínuo sob RF, Buck e IMUs simultaneamente.
-- **Stackup `SIG / GND / PWR / SIG` com `In2.Cu` dividido em múltiplos trilhos:** com 5 trilhos distintos (`+5V`, `+3.3V`, `+3.3VA`, `+5V_EXT`, `+3V3_EXT`), dividir `In2.Cu` criaria fendas sob os sinais roteados em `B.Cu` (CAN-FD e MicroSD). Manter `In1.Cu` e `In2.Cu` como planos `GND` sólidos oferece referência limpa para ambas as faces externas.
-- **Acabamento HASL com chumbo/sem chumbo:** irregularidade na altura do estanho dificulta o assentamento plano dos LGAs (`0,5 mm` pitch) e do `ZED-F9P` (`54` pads) na chapa aquecedora.
+- **Stackup `SIG / GND / PWR / SIG` (usado na V1 com `In2.Cu = +3V3`):** com 5 trilhos distintos na V2.1 (`+5V`, `+3.3V`, `+3.3VA`, `+5V_EXT`, `+3V3_EXT`), usar ou dividir `In2.Cu` como plano de alimentação obrigaria sinais roteados em `B.Cu` (CAN-FD, MicroSD, UARTs) a referenciar um trilho de alimentação em vez de `GND` (como ocorreu na V1) ou cruzar fendas. Manter `In1.Cu` e `In2.Cu` como planos `GND` sólidos oferece referência limpa para ambas as faces externas.
+- **Acabamento HASL (padrão implícito na V1 com `Finish: None`):** irregularidade na altura do estanho dificulta o assentamento plano dos LGAs (`0,5 mm` pitch) e do `ZED-F9P` (`54` pads) na chapa aquecedora.
 
 ### Consequências e Trade-offs
 - **Prós:** Excelente integridade de sinal e imunidade EMI em ambas as faces; impedância RF `50 Ω` obtida com trilha fina de `0,18 mm`; acabamento **ENIG** perfeitamente plano para soldagem de LGAs e QFP.

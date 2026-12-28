@@ -81,20 +81,23 @@ Como o DAS V2.1 foi projetado para ser reaproveitado em diferentes aeromodelos d
 4. Consulte os MPNs (*Manufacturer Part Numbers*) diretamente nos campos `Manufacturer_Part_Number` e `Manufacturer_Name` dos símbolos/footprints (ou exporte a BOM pelo Eeschema com o preset já salvo em `DAS_V2.kicad_pro`).
 
 ### 4.2 Convenções de Repositório e Versionamento
-- **Nunca comitar arquivos temporários ou backups do KiCad:** `.gitignore` deve bloquear `*-backups/`, `*.lck`, `*.kicad_prl` locais e arquivos de simulação.
+- **Política formal de versões:** siga integralmente o padrão definido em [CHANGELOG.md](CHANGELOG.md) (tags `hw-vX.Y` / `fw-vX.Y.Z` e atualização obrigatória do histórico a cada revisão).
+- **Nunca comitar arquivos temporários ou backups do KiCad:** `.gitignore` deve bloquear `*-backups/`, `*.lck`, `*.kicad_prl` locais e relatórios temporários (lição da V1, que tinha arquivos `.lck` commitados).
+- **Bibliotecas 100% auto-contidas no repositório:** qualquer símbolo ou footprint fora da biblioteca oficial do KiCad deve estar versionado dentro de `hardware/` (evitando dependências locais quebradas como ocorreu com o `BMP581` na V1).
 - **Commits descritivos por domínio:** prefixos claros (`hw:`, `fw:`, `docs:`, `mfg:`), mantendo alterações de esquemático, layout e documentação sincronizadas no mesmo PR/commit.
 - **Incremento de revisão:**
   - Alteração apenas em documentação/firmware → não muda revisão do hardware;
-  - Alteração elétrica ou de cobre que exija nova PCB → incrementar revisão (`V2.1` → `V2.2`) no *Title Block* das 6 folhas, na serigrafia (`F.SilkS`/`B.SilkS`), em `DAS_V2.kicad_pro` e na documentação.
+  - Alteração elétrica ou de cobre que exija nova PCB → incrementar revisão (`V2.1` → `V2.2`) no *Title Block* das 6 folhas, na serigrafia (`F.SilkS`/`B.SilkS`), em `DAS_V2.kicad_pro`, em `CHANGELOG.md` e na documentação.
 - **Nota de evolução mecânica conhecida:** o contorno atual (`60 × 100 mm`) usa 4 orelhas semicirculares para os furos M3; se a equipe decidir simplificar para um retângulo sem orelhas em uma revisão futura (`V2.2`), manter o padrão de entre-furos `50 × 90 mm` se quiser compatibilidade com suportes já impressos em 3D.
 
 ### 4.3 Checklist Obrigatório Pré-Gerber (Antes de Pedir Nova Revisão)
 Antes de gerar Gerbers/Drill/BOM para fabricação:
-- [ ] **KiCad ERC:** `0` erros e `0` avisos injustificados nas 6 folhas.
+- [ ] **KiCad ERC:** `0` erros e `0` avisos injustificados nas 6 folhas (incluindo zero conexões fora do grid e zero bibliotecas externas ausentes).
 - [ ] **KiCad DRC:** `0` erros, `0` itens desconectados (`unconnected`) e zonas reconstruídas (`B`).
 - [ ] **Paridade Esquemático ↔ PCB:** `Update PCB from Schematic` (`F8`) sem componentes órfãos ou valores divergentes.
-- [ ] **Conferência de *Absolute Maximum Ratings*:** revisar nos datasheets cada pino ligado a `5 V` ou `VBAT` (especialmente domínios `3,3 V`, gates de MOSFETs, TVS e `V_USB` do GNSS).
-- [ ] **Conferência Física de Footprints e Polaridades:** verificar Pad 1 de `XT30`, diodos, LEDs, tântalos e orientação dos LGAs contra o PDF do datasheet (não confiar apenas no símbolo da biblioteca).
-- [ ] **Conferência de Impedância e Stackup:** validar larguras `50 Ω` / `90 Ω` na calculadora do fabricante escolhido (`JLC04161H-3313` ou equivalente).
-- [ ] **Serigrafia Legível:** todos os conectores com designador, função e legenda de pino 1 visíveis após soldagem (sem texto em cima de pads/vias abertas).
-- [ ] **Atualização dos Docs:** refletir qualquer alteração de pino/componente em [INTERFACES_AND_PINOUT.md](INTERFACES_AND_PINOUT.md) e regenerar os renders 3D em `docs/images/`.
+- [ ] **Conferência de *Absolute Maximum Ratings* e *Back-Powering*:** revisar nos datasheets cada pino ligado a `5 V` ou `VBAT` (especialmente domínios `3,3 V`, gates de MOSFETs, TVS e `V_USB` do GNSS) e garantir que nenhum pino possa receber tensão enquanto o `VCC` do CI estiver em `0 V`.
+- [ ] **Conferência Física de Símbolos, Footprints e Polaridades:** proibir símbolos genéricos de simulação (`Simulation_SPICE:*`); validar **pino a pino** MOSFETs (`G/S/D`), diodos (nunca atribuir footprint de capacitor a diodo), LEDs ativo-baixo (`RTK_STAT`), tântalos, `XT30` e orientação dos LGAs contra o PDF do datasheet.
+- [ ] **Conferência de Clock, Pull-ups e Domínios de Energia:** validar cristal HSE + capacitores `C0G` quando houver USB/CAN, somar resistores de pull-up I2C em paralelo (alvo `2,2–4,7 kΩ` total) e conferir que todos os periféricos críticos de voo (incluindo LEDs de status e rádios) operam também quando alimentados apenas pela bateria (pós-ORing).
+- [ ] **Conferência de Impedância, Stackup e Acabamento:** validar larguras `50 Ω` / `90 Ω` na calculadora do fabricante escolhido (`JLC04161H-3313` ou equivalente) e especificar explicitamente o acabamento **ENIG** no pedido.
+- [ ] **Serigrafia Legível:** todos os conectores com designador, função e legenda de pino 1 visíveis após soldagem (altura ≥ `0,8 mm`, sem texto cortado pela borda nem sobre pads/vias abertas).
+- [ ] **Atualização dos Docs e Versionamento:** refletir qualquer alteração de pino/componente em [INTERFACES_AND_PINOUT.md](INTERFACES_AND_PINOUT.md), registrar a nova revisão em [CHANGELOG.md](CHANGELOG.md) e regenerar os renders 3D em `docs/images/`.
