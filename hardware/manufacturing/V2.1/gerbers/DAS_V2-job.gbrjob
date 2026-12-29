@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "10.0.1"
     },
-    "CreationDate": "2026-12-28T22:52:26-03:00"
+    "CreationDate": "2026-12-28T23:22:32-03:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "DAS_V2",
       "GUID": "4441535f-5632-42e6-9b69-6361645f7063",
-      "Revision": "rev?"
+      "Revision": "V2.1"
     },
     "Size": {
       "X": 60.05,

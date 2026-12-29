@@ -5,7 +5,7 @@
 	(uuid "bdb44ade-b1a7-46d3-9978-90729c7ca016")
 	(paper "A3")
 	(title_block
-		(title "05 - STORAGE, DUAL CAN-FD (VESC + EXP), RC_IN (SBUS/CRSF), TELEMETRIA RF, UART EXP")
+		(title "05 - STORAGE, DUAL CAN-FD, RC_IN, UARTs")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")
@@ -2661,7 +2661,7 @@
 		)
 		(uuid "7bb9ece0-d404-55d8-bc73-17431cf6a23b")
 	)
-	(text "2. CAN1 - TELEMETRIA VESC (FDCAN2, PINAGEM CORRIGIDA: 1:NC 2:L 3:H 4:GND)"
+	(text "2. CAN1 - TELEMETRIA VESC (FDCAN2: 1:NC 2:L 3:H 4:GND)"
 		(exclude_from_sim no)
 		(at 193.04 24.13 0)
 		(effects
@@ -2673,9 +2673,9 @@
 		)
 		(uuid "063ddbe9-abec-58cf-822a-e70eb762cf03")
 	)
-	(text "USART3 (RXINV SBUS/CRSF) + TIM2_CH4 (CPPM) | PB10/PB11 TT_a (3.3V estrito): U503 em +3.3V + R509/R510 1k"
+	(text "USART3 (RXINV SBUS/CRSF) + TIM2_CH4 (CPPM)\nPB10/PB11 TT_a (3.3V estrito): U503 em +3.3V + R509/R510 1k"
 		(exclude_from_sim no)
-		(at 22.86 203.2 0)
+		(at 22.86 199.39 0)
 		(effects
 			(font
 				(size 1.524 1.524)
@@ -2720,7 +2720,7 @@
 		)
 		(uuid "2beb3702-7645-5595-a7be-5d04c41558d5")
 	)
-	(text "5. TELEMETRIA RF (J6 - USART2) E UART EXPANSAO (J11 - LPUART1) - GND NO PINO 4"
+	(text "5. TELEMETRIA RF (J505 - USART2) E UART EXPANSAO (J506 - LPUART1) - GND NO PINO 4"
 		(exclude_from_sim no)
 		(at 22.86 222.25 0)
 		(effects

@@ -5,7 +5,7 @@
 	(uuid "b50a24d8-6ad8-499b-a3ce-f0380ea6d8b0")
 	(paper "A3")
 	(title_block
-		(title "03 - SENSORS (ICM-42688-P + BMI088 SPI, MS5611, IST8310, 2x I2C EXT, 1x SPI EXT)")
+		(title "03 - SENSORS (DUAL IMU, BARO, MAG, EXP)")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")

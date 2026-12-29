@@ -5,7 +5,7 @@
 	(uuid "f80c3671-d8c6-4550-9533-42ec3fc04cab")
 	(paper "A3")
 	(title_block
-		(title "02 - MCU CORE (STM32G474RET6 LQFP-64, USB-C, SWD, HSE 16MHz, RGB LED, BUZZER)")
+		(title "02 - MCU CORE (STM32G474, USB-C, SWD, UI)")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")
@@ -6196,7 +6196,7 @@
 		)
 		(uuid "1f600211-ccae-57bc-aacf-d7c427a103d5")
 	)
-	(text "CRISTAL HSE 16 MHz (Crystal_GND24 CORRIGIDO)"
+	(text "CRISTAL HSE 16 MHz (Y201 12pF)"
 		(exclude_from_sim no)
 		(at 22.86 26.67 0)
 		(effects
@@ -6208,7 +6208,7 @@
 		)
 		(uuid "595569b5-7d71-505e-89fa-566e6cf55d82")
 	)
-	(text "SWD DEBUG (J3) + RESET (SW1) + BOOT0 REAL (PB8 / SW2)"
+	(text "SWD (J202) + RESET (SW202) + BOOT0 (SW201)"
 		(exclude_from_sim no)
 		(at 22.86 209.55 0)
 		(effects
@@ -15768,23 +15768,25 @@
 		(dnp no)
 		(uuid "c3353cc9-21c6-4998-8f20-3baaafcd554f")
 		(property "Reference" "D205"
-			(at 368.30 38.10 0)
+			(at 363.22 38.10 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Value" "1N4148W"
-			(at 368.30 40.64 0)
+			(at 363.22 40.64 90)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
+				(justify left)
 			)
 		)
 		(property "Footprint" "Diode_SMD:D_SOD-123"

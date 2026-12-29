@@ -5,7 +5,7 @@
 	(uuid "e1e87418-0ccc-48ea-b6fc-84206d75af13")
 	(paper "A3")
 	(title_block
-		(title "04 - GNSS RTK (u-blox ZED-F9P, RF 50R + BIAS-T, RTCM, V_USB ATERRADO)")
+		(title "04 - GNSS RTK (ZED-F9P, RF 50R, RTCM)")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")
@@ -2919,7 +2919,7 @@
 		)
 		(uuid "58b5c6b5-2029-5bd8-a979-dbbae7f899dc")
 	)
-	(text "LEDs STATUS GNSS (D6 ATIVO-BAIXO CORRIGIDO)"
+	(text "LEDs STATUS GNSS (D402 ATIVO-BAIXO)"
 		(exclude_from_sim no)
 		(at 27.94 181.61 0)
 		(effects

@@ -5,7 +5,7 @@
 	(uuid "e09ffa10-477b-4b2c-ab7d-3ecbd37e43f2")
 	(paper "A3")
 	(title_block
-		(title "DAS V2.1 - ARQUITETURA HIERARQUICA (PIXHAWK EXPANDIDA)")
+		(title "DAS V2.1 - ARQUITETURA HIERARQUICA")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")

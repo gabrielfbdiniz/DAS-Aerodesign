@@ -5,7 +5,7 @@
 	(uuid "6310f35e-efa2-491f-9c77-62c5e5e5526e")
 	(paper "A3")
 	(title_block
-		(title "01 - POWER SUPPLY (2S-4S LIPO, BUCK 28V/3A, DUAL 3.3V LDO, PTC)")
+		(title "01 - POWER SUPPLY (2S-4S, BUCK 5V, DUAL LDO)")
 		(date "2026-12-22")
 		(rev "V2.1")
 		(company "AeroDesign - DAS V2.1")
@@ -3310,7 +3310,7 @@
 		)
 		(uuid "da9ee88e-5fbe-523b-87b8-5bdf5a179924")
 	)
-	(text "Buck ajustado em 5.29V pre-diodo -> ~5.00V pos-D10 (prioridade sobre USB-C ~4.65V sem retorno)"
+	(text "Buck ajustado em 5.29V pre-diodo -> ~5.00V pos-D101 (prioridade sobre USB-C ~4.60V sem retorno)"
 		(exclude_from_sim no)
 		(at 165.1 121.92 0)
 		(effects
@@ -3321,9 +3321,9 @@
 		)
 		(uuid "05131725-c777-52ba-b13f-da60e2cecceb")
 	)
-	(text "CORRIGIDO: XT30 Pin1=GND (-), Pin2=+VBAT (+); D1 em paralelo S-G; C1 apos Q1; TVS SMBJ18A"
+	(text "XT30 J101: Pin1=GND (-), Pin2=+VBAT (+); D102 (9V1) em S-G\nC102 (Polymer 35V) apos Q101; TVS D103 (SMBJ18A)"
 		(exclude_from_sim no)
-		(at 22.86 116.84 0)
+		(at 22.86 115.57 0)
 		(effects
 			(font
 				(size 1.524 1.524)

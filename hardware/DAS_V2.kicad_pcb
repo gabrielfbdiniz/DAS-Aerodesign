@@ -7,6 +7,14 @@
 		(legacy_teardrops no)
 	)
 	(paper "A4")
+	(title_block
+		(title "DAS V2.1 - PCB 4L (60x100mm, JLC04161H-3313, ENIG)")
+		(date "2026-12-22")
+		(rev "V2.1")
+		(company "AeroDesign - DAS V2.1")
+		(comment 1 "Sistema de Aquisicao de Dados de Voo - AeroDesign ITA")
+		(comment 2 "STM32G474RET6 + Dual IMU SPI + ZED-F9P RTK + Dual CAN-FD + RC_IN")
+	)
 	(layers
 		(0 "F.Cu" signal)
 		(4 "In1.Cu" signal)
