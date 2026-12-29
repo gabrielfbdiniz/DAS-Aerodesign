@@ -102,10 +102,10 @@ flowchart LR
 | **GNSS RTK / PPK** | `U401` **u-blox ZED-F9P-02B** | Multibanda L1/L2, `USART1` (`PA9/PA10`), `GPS_PPS` (`PA0`), `GPS_NRST` (`PB2`), `V_USB` aterrado; linha RF `50 Ω` (`0,18 mm`, antipad `In1.Cu`), Bias-T (`R401 10 Ω` + `L401 47 nH`), DC-block `C406` (`47 pF`), ESD `D401` (`PESD5V0X1BA`), SMA `J401`, porta RTCM `J402` |
 | **Dual CAN-FD** | `U501`/`U502` **TCAN332D** + `D501`/`D502` **NUP2105L** | `CAN1` (`FDCAN2` → `J502`, VESC, pino 1 `NC`) e `CAN2` (`FDCAN3` → `J503`, rede distribuída de Pitots/deflexão/estrutural, `+5V_EXT`); terminação split `120 Ω` via `JP501–JP504` |
 | **Armazenamento** | `J501` **Hirose DM3AT-SF-PEJM5** (`B.Cu`) | MicroSD em `SPI1` (`PA4–PA7`) + DMA + Card Detect (`PC5`) |
-| **Rádio RC & Telemetria** | `J504` (`RC_IN`), `J505` (`TELEM_RF`), `J506` (`UART_EXP`) | `USART3` (`SBUS` invertido via `RXINV` / `CRSF` / `CPPM` + ESD `U503`), `USART2` (XBee/SiK/LoRa) e `LPUART1` — todos com resistores série `100 Ω` e `+5V_EXT` |
+| **Rádio RC & Telemetria** | `J504` (`RC_IN`), `J505` (`TELEM_RF`), `J506` (`UART_EXP`) | `USART3` (`SBUS` invertido via `RXINV` / `CRSF` / `CPPM`, ESD `U503` em `+3.3V` + série `1 kΩ`, lógica `3,3 V` estrita em `PB10/PB11`), `USART2` (XBee/SiK/LoRa) e `LPUART1` (série `100 Ω`, `5 V`-tolerantes) |
 | **Expansão Externa** | `J301` (`I2C2`), `J302` (`I2C3`), `J303` (`SPI3`) | Conectores JST-PH 2.0 mm SMD horizontais no `B.Cu`, alimentados por `+3V3_EXT` (`F102 250 mA`) |
 | **Alimentação & Proteção** | `U101` **TPS54302**, `U102` **AP7361C-33E**, `U103` **AP2112K-3.3** | LiPo 2S–4S (`7,4–16,8 V`) via `J101` XT30 horizontal, P-MOSFET `Q101` (`AO3401A`) + Zener `D102` (`9,1 V`) + TVS `D103` (`SMBJ18A`), Buck `5,29 V` pré-ORing (`D101 SS34` / `D104 SS14` USB-C), PTCs `F101 750 mA` / `F102 250 mA` |
-| **Interface & UI** | `J201` **USB-C**, `J202` **SWD**, `BZ201`, `D203` | USB-C 16P (`GCT USB4105` + `U202 USBLC6-2SC6`), buzzer `SMT-0825` em `+3.3V` (`Q201`), RGB `SK6812MINI` (via `D205 1N5819W`), LEDs `D201/D202/D402/D403`, botões `SW201/SW202` |
+| **Interface & UI** | `J201` **USB-C**, `J202` **SWD**, `BZ201`, `D203` | USB-C 16P (`GCT USB4105` + `U202 USBLC6-2SC6`), buzzer `SMT-0825` em `+3.3V` (`Q201`), RGB `SK6812MINI` (via `D205 1N4148W`), LEDs `D201/D202/D402/D403`, botões `SW201/SW202` |
 
 > **Pinagem completa de todos os conectores, tabela de 64 pinos do MCU e orçamento de corrente:** consulte a fonte única em **[docs/INTERFACES_AND_PINOUT.md](docs/INTERFACES_AND_PINOUT.md)**.
 

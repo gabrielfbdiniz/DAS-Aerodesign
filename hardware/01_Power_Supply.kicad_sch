@@ -6424,7 +6424,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 35V"
+		(property "Value" "47uF 35V Polymer"
 			(at 142.24 79.756 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -6475,7 +6475,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "T491D476K035AT"
+		(property "Manufacturer_Part_Number" "T521D476M035ATE070"
 			(at 0 0 0)
 			(effects
 				(font

@@ -15777,7 +15777,7 @@
 				)
 			)
 		)
-		(property "Value" "1N5819W"
+		(property "Value" "1N4148W"
 			(at 368.30 40.64 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15828,7 +15828,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "1N5819W-7-F"
+		(property "Manufacturer_Part_Number" "1N4148W-7-F"
 			(at 0 0 0)
 			(effects
 				(font

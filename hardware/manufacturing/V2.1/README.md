@@ -10,7 +10,7 @@ Este diretório reúne os arquivos prontos para fabricação da PCB (**JLCPCB**)
 | :--- | :--- |
 | **`DAS_V2.1_Gerbers_JLCPCB.zip`** | **Arquivo único para upload na JLCPCB** — contém todas as 11 camadas Gerber (`F.Cu`, `In1.Cu`, `In2.Cu`, `B.Cu`, `F/B.Mask`, `F/B.SilkS`, `F/B.Paste`, `Edge.Cuts`) + furação Excellon separada (`PTH.drl` e `NPTH.drl`) + `.gbrjob`. |
 | `gerbers/` | Arquivos Gerber individuais, furação `.drl` e mapas de furação (`PTH/NPTH-drl_map.pdf`). |
-| **`DAS_V2.1_BOM_Mouser_Import.csv`** | **Planilha pronta para o Mouser BOM Tool** (`64` linhas de componentes da placa com MPNs verificados no catálogo da Mouser + `3` linhas opcionais de alojamentos/terminais JST-PH para crimpar chicotes). |
+| **`DAS_V2.1_BOM_Mouser_Import.csv`** | **Planilha pronta para o Mouser BOM Tool** (`63` linhas de componentes da placa com MPNs verificados no catálogo da Mouser + `3` linhas opcionais de alojamentos/terminais JST-PH para crimpar chicotes). |
 | **`DAS_V2.1_BOM_Completa.csv`** | BOM bruta exportada pelo KiCad 10 (referência de engenharia). |
 | **`DAS_V2.1_POS_All.csv`** | Coordenadas X/Y, rotação e face (`F.Cu`/`B.Cu`) de todos os componentes (guia de montagem manual ou futuro PCBA). |
 

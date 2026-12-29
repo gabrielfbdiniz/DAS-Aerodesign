@@ -2673,7 +2673,7 @@
 		)
 		(uuid "063ddbe9-abec-58cf-822a-e70eb762cf03")
 	)
-	(text "STM32G4 USART3 tem RXINV/TXINV nativo em hardware (SBUS sem inversor externo) + TIM2_CH4 (CPPM)"
+	(text "USART3 (RXINV SBUS/CRSF) + TIM2_CH4 (CPPM) | PB10/PB11 TT_a (3.3V estrito): U503 em +3.3V + R509/R510 1k"
 		(exclude_from_sim no)
 		(at 22.86 203.2 0)
 		(effects
@@ -2805,12 +2805,6 @@
 		(uuid "9e52f4a4-8e1e-5a58-ad8f-abea40981789")
 	)
 	(junction
-		(at 128.27 172.72)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "a6c10e38-7043-423f-a4bb-90082033326e")
-	)
-	(junction
 		(at 68.58 88.9)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -2861,16 +2855,6 @@
 			(type default)
 		)
 		(uuid "047765c3-b567-5f66-bd61-bdad28394a51")
-	)
-	(wire
-		(pts
-			(xy 123.19 156.21) (xy 128.27 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "04ebd10c-9cf2-4813-a947-252b44cbad43")
 	)
 	(wire
 		(pts
@@ -3181,16 +3165,6 @@
 			(type default)
 		)
 		(uuid "3a25c2f9-a014-4a23-8c77-0608da393a54")
-	)
-	(wire
-		(pts
-			(xy 123.19 156.21) (xy 123.19 157.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3ea3612f-06dc-48cc-a1f0-9d244f2a88f6")
 	)
 	(wire
 		(pts
@@ -3734,16 +3708,6 @@
 	)
 	(wire
 		(pts
-			(xy 128.27 170.18) (xy 128.27 172.72)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b51ac876-f989-4b51-b0e0-f2d4b2953eeb")
-	)
-	(wire
-		(pts
 			(xy 68.58 107.95) (xy 68.58 109.22)
 		)
 		(stroke
@@ -3921,16 +3885,6 @@
 			(type default)
 		)
 		(uuid "daeb3525-f9d7-4d7c-b27b-bbd5712751ea")
-	)
-	(wire
-		(pts
-			(xy 128.27 162.56) (xy 128.27 156.21)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "db637c5d-0c7d-4402-b504-f9759193eecc")
 	)
 	(wire
 		(pts
@@ -4343,30 +4297,6 @@
 				(font
 					(size 1.27 1.27)
 				)
-			)
-		)
-	)
-	(global_label "+5V_EXT"
-		(shape input)
-		(at 101.6 167.64 180)
-		(fields_autoplaced yes)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify right)
-		)
-		(uuid "dc08c592-964d-5056-9b43-2d4672b752e2")
-		(property "Intersheetrefs" "${INTERSHEET_REFS}"
-			(at 90.4506 167.64 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
 			)
 		)
 	)
@@ -5315,7 +5245,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "1k"
 			(at 73.66 180.086 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -5366,7 +5296,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "RC0603FR-07100RL"
+		(property "Manufacturer_Part_Number" "RC0603FR-071KL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -5392,7 +5322,7 @@
 	)
 	(symbol
 		(lib_id "Device:C")
-		(at 128.27 166.37 0)
+		(at 114.3 161.29 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5402,7 +5332,7 @@
 		(dnp no)
 		(uuid "10a45552-3473-5210-9660-327ae2011385")
 		(property "Reference" "C507"
-			(at 122.936 164.846 0)
+			(at 118.11 160.02 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5412,7 +5342,7 @@
 			)
 		)
 		(property "Value" "100nF 16V"
-			(at 122.174 167.386 0)
+			(at 118.11 162.56 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -5488,7 +5418,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 123.19 157.48 0)
+		(at 114.3 166.37 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -5509,7 +5439,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 123.19 161.29 0)
+			(at 114.3 170.18 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -8023,7 +7953,7 @@
 				)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "1k"
 			(at 73.66 172.974 90)
 			(show_name no)
 			(do_not_autoplace no)
@@ -8074,7 +8004,7 @@
 				(hide yes)
 			)
 		)
-		(property "Manufacturer_Part_Number" "RC0603FR-07100RL"
+		(property "Manufacturer_Part_Number" "RC0603FR-071KL"
 			(at 0 0 0)
 			(effects
 				(font
@@ -11585,6 +11515,129 @@
 			(project "DAS_V2"
 				(path "/e09ffa10-477b-4b2c-ab7d-3ecbd37e43f2/bdb44ade-b1a7-46d3-9978-90729c7ca016"
 					(reference "#PWR901")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 101.6 167.64) (xy 101.6 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d6dc1ef2-ea5a-4fd0-832c-285ee00df53c")
+	)
+	(wire
+		(pts
+			(xy 101.6 157.48) (xy 114.3 157.48)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "7c94a29b-9054-46d3-8542-7d26a997a0e2")
+	)
+	(wire
+		(pts
+			(xy 114.3 157.48) (xy 114.3 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b4fd853e-0829-4232-a066-c49f03202481")
+	)
+	(wire
+		(pts
+			(xy 114.3 165.1) (xy 114.3 166.37)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5a42b9f6-c7a2-477a-bf80-3b71a7c1c5ec")
+	)
+	(junction
+		(at 114.3 157.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "94c6ba19-bc58-4423-a390-c65cce59964c")
+	)
+	(symbol
+		(lib_id "power:+3.3V")
+		(at 114.3 154.94 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board no)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fa148401-8df1-4a41-82cf-efca73a4d76c")
+		(property "Reference" "#PWR170"
+			(at 114.3 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3.3V"
+			(at 114.3 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 114.3 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "~"
+			(at 114.3 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 114.3 154.94 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f5bc002c-9892-482d-ae08-eb1fd92d0406")
+		)
+		(instances
+			(project "DAS_V2"
+				(path "/e09ffa10-477b-4b2c-ab7d-3ecbd37e43f2/bdb44ade-b1a7-46d3-9978-90729c7ca016"
+					(reference "#PWR170")
 					(unit 1)
 				)
 			)

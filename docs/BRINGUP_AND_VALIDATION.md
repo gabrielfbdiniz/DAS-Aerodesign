@@ -28,7 +28,7 @@ Este guia define a sequência segura para energizar e validar uma placa **DAS V2
 
 ### 1.1 Inspeção Visual (Lupa / Celular em Macro)
 - [ ] Orientação do Pino 1 confirmada em: `U101`, `U102`, `U103`, `U201`, `U202`, `U301`, `U302`, `U303`, `U304`, `U401`, `U501`, `U502`, `U503`.
-- [ ] Polaridade confirmada em: `C102` (tântalo `47 µF` — barra = `+` em `VBAT_PROT`), `D101`, `D102`, `D103`, `D104`, `D201–D205`, `D401–D403`, `D501`, `D502`.
+- [ ] Polaridade confirmada em: `C102` (polímero `KO-CAP` `47 µF / 35 V` — barra = `+` em `VBAT_PROT`), `D101`, `D102`, `D103`, `D104`, `D201–D205`, `D401–D403`, `D501`, `D502`.
 - [ ] Conector `J101` (`XT30`): confirmar que o terminal chanfrado (`-`, Pad 1) está no `GND` e o terminal plano (`+`, Pad 2) está em `VBAT_RAW`.
 - [ ] Sem pontes de solda entre pinos adjacentes em `U201` (LQFP-64), `J201` (USB-C) e `U202`/`U503` (SOT-23-6).
 - [ ] Resíduos de fluxo limpos (com cuidado para **não** deixar álcool/fluxo entrar no furo de pressão do barômetro `U303 MS5611`).

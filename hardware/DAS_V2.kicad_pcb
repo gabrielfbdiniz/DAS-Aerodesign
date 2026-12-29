@@ -12187,7 +12187,7 @@
 				)
 			)
 		)
-		(property "Value" "1N5819W"
+		(property "Value" "1N4148W"
 			(at 0 2.1 90)
 			(layer "F.Fab")
 			(uuid "557c8358-16bd-41b9-a26f-0531c0c35c56")
@@ -12236,7 +12236,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "1N5819W-7-F"
+		(property "Manufacturer_Part_Number" "1N4148W-7-F"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -16444,7 +16444,7 @@
 				)
 			)
 		)
-		(property "Value" "47uF 35V"
+		(property "Value" "47uF 35V Polymer"
 			(at 0 3.1 90)
 			(layer "F.Fab")
 			(uuid "c5e6a580-fb3d-4f88-a626-91851ecf7585")
@@ -16489,7 +16489,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "T491D476K035AT"
+		(property "Manufacturer_Part_Number" "T521D476M035ATE070"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -27039,7 +27039,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "1k"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(uuid "5b890a5e-031f-4676-bfe9-3d7ccb968fa0")
@@ -27087,7 +27087,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "RC0603FR-07100RL"
+		(property "Manufacturer_Part_Number" "RC0603FR-071KL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -29020,11 +29020,11 @@
 	(footprint "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "1da70fe3-256f-4214-befa-fd116d4bd34c")
-		(at 152 101.6 180)
+		(at 152 103.5 180)
 		(descr "Capacitor SMD 0603 (1608 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C507"
-			(at -2 1.7 0)
+			(at -1.8 1.55 0)
 			(layer "B.SilkS")
 			(uuid "35cd6ca8-d977-462c-b071-abfc67cba9e9")
 			(effects
@@ -29175,7 +29175,7 @@
 			(size 1.075 0.95)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "+5V_EXT")
+			(net "+3.3V")
 			(pintype "passive")
 			(uuid "75403f24-9c94-4865-8752-4237f955a65b")
 		)
@@ -29195,11 +29195,11 @@
 	(footprint "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 		(layer "B.Cu")
 		(uuid "2697f8d2-c8e6-48d5-b278-2f3e55f7c535")
-		(at 152 103.5)
+		(at 150.26 110.65)
 		(descr "Capacitor SMD 0805 (2012 Metric), square (rectangular) end terminal, IPC-7351 nominal with elongated pad for handsoldering. (Body size source: IPC-SM-782 page 76, https://www.pcb-3d.com/wordpress/wp-content/uploads/ipc-sm-782a_amendment_1_and_2.pdf, https://docs.google.com/spreadsheets/d/1BsfQQcO9C6DZCsRaXUlFlo91Tg2WpOkGARC1WS5S8t0/edit?usp=sharing)")
 		(tags "capacitor handsolder")
 		(property "Reference" "C506"
-			(at 2.9 -0.9 90)
+			(at 3.6 -0.8 0)
 			(layer "B.SilkS")
 			(uuid "584aef11-d773-4285-ad2a-9fc31c1a0849")
 			(effects
@@ -39487,7 +39487,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Value" "100R"
+		(property "Value" "1k"
 			(at 0 -1.43 0)
 			(layer "B.Fab")
 			(uuid "28ff650d-6279-42c5-b141-e5b100facad5")
@@ -39535,7 +39535,7 @@
 				)
 			)
 		)
-		(property "Manufacturer_Part_Number" "RC0603FR-07100RL"
+		(property "Manufacturer_Part_Number" "RC0603FR-071KL"
 			(at 0 0 0)
 			(layer "B.Fab")
 			(hide yes)
@@ -43960,7 +43960,7 @@
 			(size 1.325 0.6)
 			(layers "B.Cu" "B.Mask" "B.Paste")
 			(roundrect_rratio 0.25)
-			(net "+5V_EXT")
+			(net "+3.3V")
 			(pinfunction "VBUS_5")
 			(pintype "passive")
 			(uuid "ec924102-e7ee-40c4-8dd6-a4f33e2f9a48")
@@ -53012,14 +53012,6 @@
 		(uuid "9a440c89-579e-4e83-b52a-f8dfaf63cd81")
 	)
 	(segment
-		(start 152.8625 101.6)
-		(end 153.0375 101.775)
-		(width 0.35)
-		(layer "B.Cu")
-		(net "GND")
-		(uuid "9d704d58-e37c-4c1a-a1a2-e13d9a83d89b")
-	)
-	(segment
 		(start 187.55 131.1)
 		(end 187.55 128.7)
 		(width 0.4)
@@ -53132,14 +53124,6 @@
 		(uuid "c429dcfe-859c-40aa-b7be-4df4f7d1107d")
 	)
 	(segment
-		(start 153.0375 103.5)
-		(end 154.25 103.5)
-		(width 0.35)
-		(layer "B.Cu")
-		(net "GND")
-		(uuid "c68f15a5-3c85-4e3e-843a-696ba022e72c")
-	)
-	(segment
 		(start 195.2 93.05)
 		(end 195.895 93.05)
 		(width 0.4)
@@ -53226,14 +53210,6 @@
 		(layer "B.Cu")
 		(net "GND")
 		(uuid "e2e763a6-cd70-408b-8870-da0fcea0532a")
-	)
-	(segment
-		(start 153.0375 101.775)
-		(end 153.0375 103.5)
-		(width 0.35)
-		(layer "B.Cu")
-		(net "GND")
-		(uuid "eb6eb5b6-f856-4460-85ef-9c547e1a7e28")
 	)
 	(segment
 		(start 154.645 56.85)
@@ -56689,14 +56665,6 @@
 		(uuid "252ec1de-4464-4bea-9df5-974f49cc3734")
 	)
 	(segment
-		(start 150.9625 101.775)
-		(end 151.1375 101.6)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "267955f6-fcd7-4a6e-9e0a-9f8153c82199")
-	)
-	(segment
 		(start 164.5 128.95)
 		(end 162.85 127.3)
 		(width 0.5)
@@ -56793,14 +56761,6 @@
 		(uuid "7342fdce-5921-4901-a0d6-1393a10e7557")
 	)
 	(segment
-		(start 152 104.5375)
-		(end 150.9625 103.5)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "746be1fa-524a-4c6c-a974-7e718f7a2e5f")
-	)
-	(segment
 		(start 162.85 127.3)
 		(end 161.5625 127.3)
 		(width 0.5)
@@ -56815,14 +56775,6 @@
 		(layer "B.Cu")
 		(net "+5V_EXT")
 		(uuid "7e6fc214-92b4-40e1-87cc-c3b4308ba036")
-	)
-	(segment
-		(start 152 109.3)
-		(end 152 106.3)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "8070c531-bb67-4fce-8da1-861c071be07d")
 	)
 	(segment
 		(start 169.7 128.95)
@@ -56847,14 +56799,6 @@
 		(layer "B.Cu")
 		(net "+5V_EXT")
 		(uuid "b7626714-b282-4572-beef-81de727a7a54")
-	)
-	(segment
-		(start 152 106.3)
-		(end 150.8625 106.3)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "b8b8340d-0f27-46b1-9fb9-97cd5d4116cb")
 	)
 	(segment
 		(start 161.5625 127.3)
@@ -56927,22 +56871,6 @@
 		(layer "B.Cu")
 		(net "+5V_EXT")
 		(uuid "f8b91768-6092-4f11-9503-2143e5267fe5")
-	)
-	(segment
-		(start 152 106.3)
-		(end 152 104.5375)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "f91b0444-1d1f-4537-906b-ff562cf54c34")
-	)
-	(segment
-		(start 150.9625 103.5)
-		(end 150.9625 101.775)
-		(width 0.3)
-		(layer "B.Cu")
-		(net "+5V_EXT")
-		(uuid "fb3f6705-9da6-409b-816d-e4bb9c2a997c")
 	)
 	(segment
 		(start 191.73625 92.35)
@@ -84323,47 +84251,6 @@
 		)
 	)
 	(zone
-		(net "+5V_EXT")
-		(layer "B.Cu")
-		(hatch none 0.1)
-		(priority 30049)
-		(attr
-			(teardrop
-				(type padvia)
-			)
-		)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0.0254)
-		(fill yes
-			(island_removal_mode 1)
-		)
-		(polygon
-			(pts
-				(xy 150.8125 102.1875) (xy 150.802318 102.34878) (xy 150.783761 102.437861) (xy 150.751044 102.529332)
-				(xy 150.713262 102.600669) (xy 150.6627 102.670838) (xy 150.605694 102.731162) (xy 150.535913 102.788867)
-				(xy 150.4925 102.818638) (xy 150.9625 103.501) (xy 151.4325 102.818638) (xy 151.359202 102.765861)
-				(xy 151.297984 102.710323) (xy 151.204927 102.589382) (xy 151.146176 102.454894) (xy 151.117317 102.303993)
-				(xy 151.1125 102.1875)
-			)
-		)
-		(filled_polygon
-			(layer "B.Cu")
-			(pts
-				(xy 151.109547 102.190927) (xy 151.112963 102.198716) (xy 151.117317 102.303993) (xy 151.146176 102.454894)
-				(xy 151.204927 102.589382) (xy 151.267601 102.670836) (xy 151.297984 102.710323) (xy 151.29799 102.71033)
-				(xy 151.359192 102.765853) (xy 151.359196 102.765856) (xy 151.359202 102.765861) (xy 151.423201 102.811942)
-				(xy 151.427912 102.819557) (xy 151.426 102.828074) (xy 150.972136 103.48701) (xy 150.96462 103.491879)
-				(xy 150.955863 103.490009) (xy 150.952864 103.48701) (xy 150.49915 102.828293) (xy 150.49728 102.819536)
-				(xy 150.502147 102.812021) (xy 150.535913 102.788867) (xy 150.535916 102.788863) (xy 150.535921 102.788861)
-				(xy 150.605682 102.731172) (xy 150.605683 102.731171) (xy 150.605694 102.731162) (xy 150.6627 102.670838)
-				(xy 150.713262 102.600669) (xy 150.751044 102.529332) (xy 150.783761 102.437861) (xy 150.802318 102.34878)
-				(xy 150.811808 102.198463) (xy 150.81575 102.190422) (xy 150.823485 102.1875) (xy 151.101274 102.1875)
-			)
-		)
-	)
-	(zone
 		(net "Net-(J506-Pin_2)")
 		(layer "B.Cu")
 		(hatch none 0.1)
@@ -91253,48 +91140,6 @@
 		)
 	)
 	(zone
-		(net "+5V_EXT")
-		(layer "B.Cu")
-		(hatch none 0.1)
-		(priority 30046)
-		(attr
-			(teardrop
-				(type padvia)
-			)
-		)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0.0254)
-		(fill yes
-			(island_removal_mode 1)
-		)
-		(polygon
-			(pts
-				(xy 152.052826 104.378194) (xy 151.871911 104.166976) (xy 151.778782 104.03442) (xy 151.692766 103.890862)
-				(xy 151.63306 103.769976) (xy 151.586783 103.64879) (xy 151.562084 103.553853) (xy 151.550447 103.462321)
-				(xy 151.55 103.42282) (xy 150.961793 103.499293) (xy 151.02282 104.225) (xy 151.129191 104.211895)
-				(xy 151.26366 104.234205) (xy 151.431024 104.300187) (xy 151.626066 104.415575) (xy 151.814489 104.565078)
-				(xy 151.840694 104.590326)
-			)
-		)
-		(filled_polygon
-			(layer "B.Cu")
-			(pts
-				(xy 151.545587 103.426848) (xy 151.550052 103.434611) (xy 151.550149 103.435987) (xy 151.550447 103.462321)
-				(xy 151.562084 103.553853) (xy 151.562085 103.553855) (xy 151.586782 103.648789) (xy 151.633057 103.769971)
-				(xy 151.633064 103.769986) (xy 151.692766 103.890863) (xy 151.77877 104.034401) (xy 151.778794 104.034438)
-				(xy 151.871906 104.166969) (xy 151.871911 104.166976) (xy 151.929494 104.234204) (xy 152.04578 104.369968)
-				(xy 152.048559 104.37848) (xy 152.045167 104.385852) (xy 151.848814 104.582205) (xy 151.840541 104.585632)
-				(xy 151.832423 104.582357) (xy 151.814488 104.565077) (xy 151.814487 104.565076) (xy 151.626077 104.415583)
-				(xy 151.626065 104.415574) (xy 151.431027 104.300188) (xy 151.390769 104.284317) (xy 151.26366 104.234205)
-				(xy 151.263657 104.234204) (xy 151.263656 104.234204) (xy 151.12919 104.211894) (xy 151.03489 104.223512)
-				(xy 151.026259 104.221123) (xy 151.021847 104.213331) (xy 151.021804 104.212919) (xy 150.962729 103.510431)
-				(xy 150.965451 103.501902) (xy 150.972878 103.497851) (xy 151.536943 103.424517)
-			)
-		)
-	)
-	(zone
 		(net "GND")
 		(layer "B.Cu")
 		(hatch none 0.1)
@@ -94265,51 +94110,6 @@
 				(xy 187.353486 129.294006) (xy 187.350059 129.285733) (xy 187.350059 129.285674) (xy 187.350459 129.20638)
 				(xy 187.350499 129.085501) (xy 187.338733 128.949176) (xy 187.31341 128.887481) (xy 187.313439 128.878529)
 				(xy 187.317144 128.873734) (xy 187.542913 128.701828) (xy 187.55157 128.699544)
-			)
-		)
-	)
-	(zone
-		(net "GND")
-		(layer "B.Cu")
-		(hatch none 0.1)
-		(priority 30048)
-		(attr
-			(teardrop
-				(type padvia)
-			)
-		)
-		(connect_pads yes
-			(clearance 0)
-		)
-		(min_thickness 0.0254)
-		(fill yes
-			(island_removal_mode 1)
-		)
-		(polygon
-			(pts
-				(xy 152.8625 102.1875) (xy 152.857626 102.333127) (xy 152.846447 102.414111) (xy 152.82492 102.497806)
-				(xy 152.789652 102.582158) (xy 152.737253 102.665116) (xy 152.664333 102.744627) (xy 152.5675 102.818638)
-				(xy 153.0375 103.501) (xy 153.5075 102.818638) (xy 153.438125 102.768382) (xy 153.380579 102.715216)
-				(xy 153.294154 102.598579) (xy 153.240805 102.467058) (xy 153.215993 102.316233) (xy 153.2125 102.1875)
-			)
-		)
-		(filled_polygon
-			(layer "B.Cu")
-			(pts
-				(xy 153.203263 102.188391) (xy 153.204994 102.189108) (xy 153.211265 102.195294) (xy 153.211921 102.196819)
-				(xy 153.212869 102.201125) (xy 153.215989 102.316078) (xy 153.21599 102.316201) (xy 153.215993 102.316232)
-				(xy 153.215993 102.316235) (xy 153.240805 102.467058) (xy 153.240806 102.467063) (xy 153.253277 102.497806)
-				(xy 153.294154 102.598579) (xy 153.380579 102.715216) (xy 153.437964 102.768233) (xy 153.438149 102.768404)
-				(xy 153.438303 102.768511) (xy 153.496363 102.81057) (xy 153.499466 102.813919) (xy 153.500163 102.815052)
-				(xy 153.500444 102.81551) (xy 153.501886 102.824209) (xy 153.501517 102.825843) (xy 153.49974 102.829903)
-				(xy 153.048456 103.485093) (xy 153.045181 103.488276) (xy 153.043685 103.489245) (xy 153.043681 103.489245)
-				(xy 153.04368 103.489248) (xy 153.039101 103.490088) (xy 153.034878 103.490866) (xy 153.034873 103.490865)
-				(xy 153.034313 103.490745) (xy 153.027128 103.485942) (xy 153.026543 103.485093) (xy 152.575134 102.829722)
-				(xy 152.573329 102.825529) (xy 152.572922 102.823623) (xy 152.574387 102.815069) (xy 152.575207 102.813731)
-				(xy 152.578069 102.810558) (xy 152.664333 102.744627) (xy 152.737253 102.665116) (xy 152.789652 102.582158)
-				(xy 152.82492 102.497806) (xy 152.846447 102.414111) (xy 152.857626 102.333127) (xy 152.859624 102.2734)
-				(xy 152.862044 102.201134) (xy 152.863083 102.196691) (xy 152.863867 102.194964) (xy 152.870224 102.188917)
-				(xy 152.871745 102.188316) (xy 152.876041 102.1875) (xy 153.198786 102.1875)
 			)
 		)
 	)
@@ -99346,4 +99146,68 @@
 		)
 	)
 	(embedded_fonts no)
+	(segment
+		(start 150.56 100.6)
+		(end 151.14 101.18)
+		(width 0.3)
+		(layer "B.Cu")
+		(net "+3.3V")
+		(uuid "78affa79-e3c7-4d4a-80d2-58e0d7692a5b")
+	)
+	(segment
+		(start 151.14 101.18)
+		(end 151.14 103.5)
+		(width 0.3)
+		(layer "B.Cu")
+		(net "+3.3V")
+		(uuid "13002b65-343d-4f26-aabb-721c780a23a0")
+	)
+	(segment
+		(start 151.14 103.5)
+		(end 152 104.36)
+		(width 0.3)
+		(layer "B.Cu")
+		(net "+3.3V")
+		(uuid "2bf0b13b-ca43-454a-859e-8cc8db9516a4")
+	)
+	(segment
+		(start 152 104.36)
+		(end 152 106.3)
+		(width 0.3)
+		(layer "B.Cu")
+		(net "+3.3V")
+		(uuid "42f8def9-06ce-46a2-aaeb-91532b65f913")
+	)
+	(segment
+		(start 152 106.3)
+		(end 150.86 106.3)
+		(width 0.3)
+		(layer "B.Cu")
+		(net "+3.3V")
+		(uuid "ff623744-f8bc-4973-8345-57f6e1852a93")
+	)
+	(segment
+		(start 152.86 103.5)
+		(end 154.25 103.5)
+		(width 0.35)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "c3d3d4ab-d6bb-4f04-b6a5-2796ec61f0fc")
+	)
+	(segment
+		(start 149.22 109.3)
+		(end 149.22 110.65)
+		(width 0.4)
+		(layer "B.Cu")
+		(net "+5V_EXT")
+		(uuid "1e5010d5-6507-41c1-a98b-3bd86fe13b4e")
+	)
+	(segment
+		(start 151.3 110.65)
+		(end 151.3 112)
+		(width 0.4)
+		(layer "B.Cu")
+		(net "GND")
+		(uuid "97bfc6b6-1757-44f9-9de1-b6db26844554")
+	)
 )

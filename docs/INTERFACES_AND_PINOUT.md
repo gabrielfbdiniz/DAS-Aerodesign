@@ -49,16 +49,16 @@ Antes de habilitar periféricos de comunicação no `STM32G474RET6` (`U201`), o 
 | 21 | `PA7` | `SD_MOSI` | `SPI1_MOSI` | `AF5` | Output | `CMD` MicroSD (`J501` pino 3, pull-up `R502 47 kΩ`) |
 | 22 | `PC4` | `I2C2_SCL` | `I2C2_SCL` | `AF4` | Open-Drain | `J301` pino 2 (pull-up `R309 4,7 kΩ` → `+3V3_EXT`) |
 | 23 | `PC5` | `SD_DET` | GPIO / EXTI5 | — | Input | Card Detect `J501` pino 9 (pull-up `R505 10 kΩ`, fecha a `GND` com cartão) |
-| 24 | `PB0` | `RGB_LED_DIN` | `TIM3_CH3` (PWM+DMA) | `AF2` | Output | `D203` (`SK6812MINI`) via `R203 220 Ω` (`VDD` via `D205 1N5819W`) |
+| 24 | `PB0` | `RGB_LED_DIN` | `TIM3_CH3` (PWM+DMA) | `AF2` | Output | `D203` (`SK6812MINI`) via `R203 220 Ω` (`VDD` via `D205 1N4148W` → `~4,30 V`) |
 | 25 | `PB1` | `MAG_RST` | GPIO | — | Output | Reset ativo-baixo `~RST` do `IST8310` (`U304`, pull-up `R304 10 kΩ`) |
 | 26 | `PB2` | `GPS_NRST` | GPIO | — | Output | Reset ativo-baixo `~RESET_N` do `ZED-F9P` (`U401`, pull-up `R405 10 kΩ`) |
 | 27 | `VSSA` | `GND` | Alimentação Analógica | — | Ground | Plano `GND` |
 | 28 | `VREF+` | `VDDA` | Referência Analógica | — | Power | Filtrado por `FB201 600 Ω` (`+3.3VA`) + `C210 100 nF` + `C211 1 µF` |
 | 29 | `VDDA` | `VDDA` | Alimentação Analógica | — | Power | Filtrado por `FB201 600 Ω` (`+3.3VA`) + `C210 100 nF` + `C211 1 µF` |
-| 30 | `PB10` | `RC_TX` | `USART3_TX` | `AF7` | Output | `J504` pino 2 via `R509 100 Ω` + ESD `U503` (CRSF/telemetria RC) |
+| 30 | `PB10` | `RC_TX` | `USART3_TX` | `AF7` | Output (`TT_a`) | `J504` pino 2 via `R509 1 kΩ` + ESD `U503` em `+3.3V` (**`3,3 V` estrito — NÃO 5 V-tolerante**) |
 | 31 | `VSS` | `GND` | Alimentação | — | Ground | Plano `GND` |
 | 32 | `VDD` | `+3.3V` | Alimentação | — | Power | Desacoplamento local |
-| 33 | `PB11` | `RC_RX` | `USART3_RX` / `TIM2_CH4` | `AF7`/`AF1` | Input | `J504` pino 3 via `R510 100 Ω` + ESD `U503` (`RXINV` p/ SBUS ou CPPM) |
+| 33 | `PB11` | `RC_RX` | `USART3_RX` / `TIM2_CH4` | `AF7`/`AF1` | Input (`TT_a`) | `J504` pino 3 via `R510 1 kΩ` + ESD `U503` em `+3.3V` (`RXINV` SBUS/CPPM; **`3,3 V` estrito — NÃO 5 V-tolerante**) |
 | 34 | `PB12` | `IMU1_CS` | GPIO (`SPI2`) | — | Output | CS da `ICM-42688-P` (`U301`, pull-up `R301 10 kΩ` → `+3.3VA`) |
 | 35 | `PB13` | `IMU_SCK` | `SPI2_SCK` | `AF5` | Output | Clock SPI compartilhado por `U301` e `U302` |
 | 36 | `PB14` | `IMU_MISO` | `SPI2_MISO` | `AF5` | Input | MISO `U301` direto + `U302 SDO1/SDO2` via `R307/R308 22 Ω` |
@@ -117,7 +117,7 @@ Antes de habilitar periféricos de comunicação no `STM32G474RET6` (`U201`), o 
 | **`J501`** | `Hirose DM3AT-SF-PEJM5` | Slot MicroSD (`SPI1`) | `NC` (DAT2) | `SD_CS` (`PA4`) | `SD_MOSI` (`PA7`) | `+3.3V` | `SD_CLK` (`PA5`) | `GND` | Pull-ups `10 kΩ` (`CS`/`DET`), `47 kΩ` (`MOSI`/`MISO`); `C501/C502` | Pinos 7–10: `7: SD_MISO (PA6)`, `8: NC`, `9: SD_DET (PC5)`, `10/SH: GND`. Cartão FAT32/exFAT formatado em bloco padrão. |
 | **`J502`** | `JST S4B-PH-SM4-TB` | **`CAN1` (VESC / `FDCAN2`)** | **`NC`** | **`CAN1_L`** | **`CAN1_H`** | `GND` | — | — | TVS `D501` (`NUP2105L`), split `120 Ω` (`JP501/JP502`) | **⚠️ ATENÇÃO VESC:** Pino 1 é `NC` de propósito para **nunca ligar o 5 V do VESC no DAS**. Conferir a serigrafia do seu modelo de VESC antes de crimpar (alguns VESCs usam `2:CANH / 3:CANL`, exigindo cruzar os fios `2` e `3` no chicote!). Se DAS e VESC compartilharem a mesma bateria de propulsão, avaliar usar apenas `CAN1_H/CAN1_L` para evitar *ground loop* de alta corrente. |
 | **`J503`** | `JST S4B-PH-SM4-TB` | **`CAN2` (Expansão / `FDCAN3`)** | `+5V_EXT` | **`CAN2_L`** | **`CAN2_H`** | `GND` | — | — | PTC `F101` (`750 mA`), TVS `D502` (`NUP2105L`), split `120 Ω` (`JP503/JP504`) | Destinado à rede de nós CAN (Pitots distribuídos, deflexão de superfícies, esforço estrutural). Respeitar limite total de `750 mA` em `+5V_EXT`. |
-| **`J504`** | `JST S4B-PH-SM4-TB` | **`RC_IN` (`USART3` / `TIM2_CH4`)** | `+5V_EXT` | `RC_TX` (`PB10`) | `RC_RX` (`PB11`) | `GND` | — | — | PTC `F101` (`750 mA`), ESD `U503` (`USBLC6-2SC6`), série `100 Ω` (`R509/R510`) | Suporta protocolos **multiplexados** (`SBUS` invertido via `RXINV`, `CRSF`/`ELRS`, `CPPM` em `PB11`). **Não** recebe múltiplos canais PWM paralelos individuais (exige receptor com saída SBUS/CPPM/CRSF ou conversor externo). |
+| **`J504`** | `JST S4B-PH-SM4-TB` | **`RC_IN` (`USART3` / `TIM2_CH4`)** | `+5V_EXT` | `RC_TX` (`PB10`) | `RC_RX` (`PB11`) | `GND` | — | — | PTC `F101` (`750 mA`), ESD `U503` (`USBLC6-2SC6` em **`+3.3V`**), série **`1 kΩ`** (`R509/R510`) | **⚠️ Lógica `3,3 V` estrita:** `PB10`/`PB11` são pinos `TT_a` (máx. `3,6 V`, **NÃO 5 V-tolerantes**). Suporta `SBUS` (`RXINV`), `CRSF`/`ELRS` e `CPPM` `3,3 V`. **Não** ligar sinal lógico `5 V` sem divisor externo e **não** recebe canais PWM paralelos individuais. |
 | **`J505`** | `JST S4B-PH-SM4-TB` | **`TELEM_RF` (`USART2`)** | `+5V_EXT` | `TELE_TX` (`PA2`) | `TELE_RX` (`PA3`) | `GND` | — | — | PTC `F101` (`750 mA`), série `100 Ω` (`R511/R512`), pinos `5V`-tolerantes | Para rádio de telemetria (XBee / SiK / LoRa). Cruzar `TELE_TX → RX` do rádio e `TELE_RX ← TX` do rádio. Se usar XBee `3,3 V`, usar regulador local no módulo adaptador (não ligar `3,3 V` em `+5V_EXT`). |
 | **`J506`** | `JST S4B-PH-SM4-TB` | **`UART_EXP` (`LPUART1`)** | `+5V_EXT` | `EXP_TX` (`PC1`) | `EXP_RX` (`PC0`) | `GND` | — | — | PTC `F101` (`750 mA`), série `100 Ω` (`R513/R514`), pinos `5V`-tolerantes | Expansão serial genérica (ex.: telemetria secundária, placa auxiliar). Cruzar `TX ↔ RX`. |
 
@@ -159,7 +159,7 @@ Cada barramento CAN implementa terminação *split* de `120 Ω` (`2× 60 Ω` + `
 | :---: | :--- | :--- | :--- |
 | **`D201`** | LED Verde (`PWR_GRN`) | Direto em `+3.3V` (`R201 1 kΩ`) | Sempre aceso quando `+3.3V` está presente |
 | **`D202`** | LED Azul (`MCU_BLU`) | `PC13` (`R202 1 kΩ` → `GND`) | **Ativo em `HIGH`** (`PC13 = 1` acende) |
-| **`D203`** | RGB `SK6812MINI` | `PB0` (`R203 220 Ω`), `VDD` via `D205 1N5819W` (`~4,65 V`) | LED endereçável 1-wire (compatível com lógica `3,3 V` graças à queda em `D205`) |
+| **`D203`** | RGB `SK6812MINI` | `PB0` (`R203 220 Ω`), `VDD` via `D205 1N4148W` (`~4,30 V` bat / `~3,95 V` USB) | LED endereçável 1-wire (`V_IH ≈ 0,7·VDD ≈ 3,01 V` na bateria, compatível com lógica `3,3 V` do STM32) |
 | **`D402`** | LED Verde (`RTK_GRN`) | `U401` pino 20 `RTK_STAT` (`+3.3V → D402 → R410 1 kΩ`) | **Ativo em `LOW`**: fixo aceso em *RTK Fixed*, piscando em *RTK Float*, apagado sem RTK |
 | **`D403`** | LED Amarelo (`PPS_YEL`) | `U401` pino 53 `GPS_PPS` (`R407 1,5 kΩ` → `GND`) | **Ativo em `HIGH`**: pulsa a `1 Hz` com *time lock* GNSS |
 | **`BZ201`** | Buzzer `SMT-0825` (`+3.3V`) | `PA1` → `Q201 AO3400A` + flyback `D204 1N4148W` | Acionar por **PWM `~2,7–4,0 kHz`** (não deixar DC ligado continuamente) |
@@ -178,7 +178,7 @@ flowchart LR
     USB["J201 USB-C\nVBUS 5,0 V"] --> D104["D104 SS14"]
     D101 --> R5V["+5V (~4,95–5,00 V bat / ~4,60 V USB)"]
     D104 --> R5V
-    R5V --> D205["D205 1N5819W → D203 RGB"]
+    R5V --> D205["D205 1N4148W → D203 RGB"]
     R5V --> F101["F101 PTC 750 mA → +5V_EXT\n(J503, J504, J505, J506)"]
     R5V --> LDO_D["U102 AP7361C-33E (1 A)\n→ +3.3V Digital"]
     R5V --> LDO_A["U103 AP2112K-3.3 (600 mA)\n→ +3.3VA Sensores"]

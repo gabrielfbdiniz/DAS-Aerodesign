@@ -53,7 +53,7 @@ Adotar o **`STM32G474RET6`** (`U201`, encapsulamento **LQFP-64**, pitch `0,5 mm`
 
 ### Decisão
 Arquitetura de alimentação em estágios (`01_Power_Supply.kicad_sch`):
-1. **Proteção de entrada (`J101` XT30):** P-MOSFET `Q101` (`AO3401A`) contra inversão de polaridade, Zener `D102` (`BZX84C9V1`) limitando $|V_{GS}| \le 9{,}1\text{ V}$ (seguro para LiPo 4S com margem frente ao limite $\pm 12\text{ V}$ do gate) e TVS `D103` (`SMBJ18A`) contra transientes.
+1. **Proteção de entrada (`J101` XT30):** P-MOSFET `Q101` (`AO3401A` / `DMP3098L-7`) contra inversão de polaridade, Zener `D102` (`BZX84C9V1`) limitando $|V_{GS}| \le 9{,}1\text{ V}$ (seguro para LiPo 4S com margem frente ao limite $\pm 12\text{ V}$ do gate), TVS `D103` (`SMBJ18A`) contra transientes e capacitor de entrada **`C102` em polímero condutivo `KO-CAP` (`KEMET T521D476M035ATE070`, `47 µF / 35 V`, derating `28 V`, sem $\text{MnO}_2$)** para suportar *hot-plug* de LiPo 4S sem risco de ignição/curto térmico.
 2. **Estágio Buck (`U101 TPS54302`, 4,5–28 V / 3 A):** ajustado por `R103 = 78,7 kΩ` e `R104 = 10 kΩ` ($V_{ref} = 0{,}596\text{ V}$) para **`+5V_BUCK ≈ 5,29 V`** pré-diodo.
 3. **OR-ing passivo Bateria / USB-C:** `D101` (`SS34`, 3 A) na saída do Buck e `D104` (`SS14`, 1 A) em `VBUS`. Com bateria conectada, `+5V ≈ 4,95–5,00 V`, bloqueando `D104` (`VBUS` pós-diodo `≈ 4,6 V`) sem retorno de corrente para o notebook. Apenas com USB-C, a placa liga normalmente em bancada.
 4. **Dois trilhos `3,3 V` independentes:**
@@ -128,7 +128,7 @@ Arquitetura de alimentação em estágios (`01_Power_Supply.kicad_sch`):
   - **`CAN1` (`FDCAN2`, `U501 TCAN332D` → `J502`):** dedicado ao **VESC** (pino 1 `NC` para nunca colidir o 5 V do VESC com o `+5V` do DAS);
   - **`CAN2` (`FDCAN3`, `U502 TCAN332D` → `J503`):** dedicado à **rede de nós sensores externos** (fornecendo `+5V_EXT` protegido por PTC `F101` no pino 1);
   - Ambos com TVS bidirecional dedicado (`D501`/`D502 NUP2105L`) e terminação *split* `120 Ω` (`2× 60 Ω + 4,7 nF`) selecionável via *solder jumpers* (`JP501/JP502` e `JP503/JP504`).
-- **Porta `RC_IN` (`J504`, `USART3` `PB10/PB11` + ESD `U503 USBLC6-2SC6`):** suporta nativamente protocolos seriais/multiplexados de rádio (`SBUS` invertido via `RXINV` em hardware do STM32G4 sem inversor externo, `CRSF`/`ELRS`, e `CPPM` via `TIM2_CH4` em `PB11`).
+- **Porta `RC_IN` (`J504`, `USART3` `PB10/PB11` + ESD `U503 USBLC6-2SC6` em `+3.3V` + `R509/R510 1 kΩ`):** suporta nativamente protocolos seriais/multiplexados de rádio `3,3 V` (`SBUS` invertido via `RXINV` em hardware do STM32G4 sem inversor externo, `CRSF`/`ELRS`, e `CPPM` via `TIM2_CH4` em `PB11`). Como `PB10`/`PB11` são pinos `TT_a` (`3,6 V` máx.), o pino `VBUS` de `U503` é referenciado em **`+3.3V`** (com `C507` local) e `R509`/`R510` limitam corrente em `1 kΩ`.
 - **Telemetria RF (`J505`, `USART2`) + Expansão (`J506`, `LPUART1`):** portas seriais dedicadas para rádio modem (XBee / SiK / LoRa) e expansão futura, ambas com resistores série `100 Ω` e `+5V_EXT`.
 
 ### Alternativas Descartadas
