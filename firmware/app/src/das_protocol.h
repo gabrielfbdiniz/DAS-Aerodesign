@@ -1,6 +1,8 @@
 /*
- * das_protocol.h — Contrato Binario Compartilhado (Firmware C <-> Software Python)
- * Especificacao completa: docs/PROTOCOL_AND_LOG_FORMAT.md
+ * das_protocol.h — Especificacao em C do protocolo binario (v1)
+ * Referencia: docs/PROTOCOL_AND_LOG_FORMAT.md / software/das_core/protocol.py
+ *
+ * Nota: cabecalho de especificacao; ainda nao incluido nos modulos de bring-up.
  *
  * Frame (Little-Endian):
  *   [0xDA][0x52][version=1][msg_id][len_lo][len_hi][timestamp_ms (4B)][payload (N B)][crc16 (2B)]

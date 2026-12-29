@@ -1,17 +1,10 @@
 /*
- * Inicializacao critica de hardware da placa DAS V2.1 (AeroDesign ITA)
+ * Inicializacao de hardware em PRE_KERNEL_1 — DAS V2.1
  *
- * POR QUE ESTE ARQUIVO EXISTE?
- * No STM32G474RET6 (U201), os pinos PB4 (CAN2_TX -> U502) e PB6 (CAN1_TX -> U501)
- * sao compartilhados com os resistores internos de pull-down de 5.1 kOhm do bloco
- * USB-C Power Delivery ("UCPD Dead-Battery").
- *
- * Ao ligar a placa, esses pull-downs vem ATIVADOS por hardware e puxam TXD para LOW.
- * Nos transceptores TCAN332D, TXD = LOW significa estado DOMINANTE, o que trava os
- * barramentos CAN1 (VESC) e CAN2 (sensores) antes mesmo do main() rodar!
- *
- * O macro SYS_INIT(..., PRE_KERNEL_1, 0) garante que o Zephyr execute esta funcao
- * logo no inicio do boot, antes de inicializar qualquer driver de periferico.
+ * No STM32G474RET6, PB4 (CAN2_TX -> U502) e PB6 (CAN1_TX -> U501) iniciam com
+ * pull-downs internos de 5.1 kOhm do bloco UCPD (dead-battery). Em LOW, os
+ * transceptores TCAN332D ficam em estado dominante e travam ambos os barramentos
+ * CAN. Este hook desabilita UCPD_DBDIS antes da inicializacao dos drivers FDCAN.
  */
 
 #include <zephyr/init.h>

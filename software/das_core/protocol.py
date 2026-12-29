@@ -1,9 +1,8 @@
 """
-Codificador/decodificador binario do protocolo DAS V2.1.
+Codificador/decodificador binario do protocolo DAS V2.1 (v1).
 
-Espelha byte a byte firmware/app/src/das_protocol.h e docs/PROTOCOL_AND_LOG_FORMAT.md.
-Usado tanto para ler arquivos .bin do MicroSD (J501) quanto para telemetria ao vivo
-(J505 XBee/SiK ou J201 USB-C).
+Espelha docs/PROTOCOL_AND_LOG_FORMAT.md e firmware/app/src/das_protocol.h
+(ainda nao integrado aos modulos de bring-up do firmware).
 """
 
 from __future__ import annotations

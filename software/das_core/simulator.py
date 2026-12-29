@@ -1,16 +1,14 @@
 """
-Simulador de voo sintetico AeroDesign ITA (gera .bin real no protocolo DAS V2.1).
+Gerador de log sintetico no formato binario DAS V2.1 (.bin) para testes offline
+do pipeline de decodificacao, FFT e exportacao CSV antes do bring-up em bancada.
 
-Permite validar o pos-processamento, os graficos por area, a exportacao CSV (Julia/Python)
-e a Estacao de Solo 100% offline antes mesmo da placa fisica ficar pronta!
-
-Perfil simulado (70 s):
-  0 - 8 s   : Taxi / parado na cabeceira (QFE = 0 m, motor parado)
-  8 - 14 s  : Corrida de decolagem (aceleracao ~5.5 m/s^2, motor 52 A, 4S LiPo)
-  14 - 26 s : Subida inicial ate ~32 m
-  26 - 52 s : Circuito oval com curva coordenada (~2.1 g) + modo de vibracao 42 Hz na asa (BMI088)
+Perfil (70 s):
+  0 - 8 s   : Solo (QFE = 0 m, motor parado)
+  8 - 14 s  : Corrida de decolagem (~5.5 m/s^2, 52 A, 4S LiPo)
+  14 - 26 s : Subida ate ~32 m
+  26 - 52 s : Circuito oval (~2.1 g) + modo de vibracao 42 Hz na BMI088
   52 - 64 s : Aproximacao e flare
-  64 - 70 s : Toque e desaceleracao na pista
+  64 - 70 s : Toque e desaceleracao
 """
 
 from __future__ import annotations

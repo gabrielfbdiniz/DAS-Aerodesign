@@ -1,188 +1,134 @@
-# Registro de Decisões de Arquitetura (ADRs) — DAS V2.1
+# Decisões de Projeto (ADRs) — DAS V2.1
 
-Este documento registra as decisões de engenharia que definiram a revisão **DAS V2.1** (AeroDesign — ITA), incluindo o contexto que motivou cada escolha, as alternativas descartadas e os *trade-offs* assumidos.
+Registro das escolhas de arquitetura elétrica, térmica, de integridade de sinal e DFM adotadas na revisão **DAS V2.1**, com os cálculos que fundamentam cada decisão e os *trade-offs* assumidos.
 
-> **Fonte única de pinagem e barramentos:** Para tabelas completas de pin-muxing do MCU, pinout de conectores e endereços I2C/SPI, consulte [INTERFACES_AND_PINOUT.md](INTERFACES_AND_PINOUT.md).
-
----
-
-## Índice de ADRs
-
-| ID | Título | Status |
-| :---: | :--- | :---: |
-| [ADR-01](#adr-01-microcontrolador-stm32g474ret6-lqfp-64) | Microcontrolador `STM32G474RET6` (LQFP-64) | Adotada (V2.1) |
-| [ADR-02](#adr-02-alimentação-buck-tps54302-or-ing-dual-ldo-e-ptcs-sem-vbat_sense) | Alimentação: Buck `TPS54302`, OR-ing, Dual LDO e PTCs (sem `VBAT_SENSE`) | Adotada (V2.1) |
-| [ADR-03](#adr-03-dual-imu-spi-icm-42688-p-e-bmi088-e-sensores-onboard-em-33va) | Dual IMU SPI (`ICM-42688-P` + `BMI088`) + `MS5611` + `IST8310` em `+3.3VA` | Adotada (V2.1) |
-| [ADR-04](#adr-04-gnss-rtkppk-zed-f9p-com-v_usb-aterrado-e-linha-rf-50-ω) | GNSS RTK/PPK `ZED-F9P-02B` com `V_USB` aterrado e linha RF `50 Ω` | Adotada (V2.1) |
-| [ADR-05](#adr-05-dual-can-fd-tcan332d-e-entrada-rc_in-j504-para-arquitetura-distribuída) | Dual CAN-FD (`2× TCAN332D`) e entrada `RC_IN` (`J504`) | Adotada (V2.1) |
-| [ADR-06](#adr-06-conectores-jst-ph-20-mm-smd-horizontais-no-bcu-e-passivos-0603) | Conectores JST-PH 2.0 mm SMD horizontais no `B.Cu` e passivos `0603+` | Adotada (V2.1) |
-| [ADR-07](#adr-07-pcb-4-camadas-sig-gnd-gnd-sigpwr-jlc04161h-3313-enig) | Stackup de 4 camadas `SIG / GND / GND / SIG+PWR` (`JLC04161H-3313` ENIG) | Adotada (V2.1) |
+Para pinagem completa, conectores e orçamento de corrente, ver [INTERFACES_AND_PINOUT.md](INTERFACES_AND_PINOUT.md).
 
 ---
 
-## ADR-01: Microcontrolador `STM32G474RET6` (LQFP-64)
+## ADR-01 — Microcontrolador `STM32G474RET6` (`LQFP-64`)
 
-### Contexto
-- A V1 usou `STM32F103VET6` (LQFP-100, Cortex-M3 sem FPU, 72 MHz), excessivamente grande e sem aceleração de ponto flutuante.
-- O rascunho inicial da V2.0 usou `STM32G431CBT6` (LQFP-48, 128 KB Flash / 32 KB SRAM, apenas 1× FDCAN). Além do conflito crítico de pino entre `FDCAN1_RX` e `PB8-BOOT0`, o histórico da equipe com plataformas tipo Pixhawk mostrou que memória limitada rapidamente se torna gargalo quando se combinam EKF próprio, *logging* de alta taxa (incluindo pacotes `RAWX` de PPK), múltiplos barramentos seriais/CAN e eventual uso de RTOS (como Zephyr ou FreeRTOS).
+**Contexto:** A V1 usou `STM32F103VET6` (`LQFP-100`, Cortex-M3 sem FPU, `72 MHz`, `61` pinos sem uso). O rascunho V2.0 usou `STM32G431CBT6` (`LQFP-48`, `128 KB` Flash / `32 KB` SRAM, 1× FDCAN), que apresentava conflito de pino entre `FDCAN1_RX` e `PB8-BOOT0` e pouca margem de RAM para RTOS + EKF + buffers de gravação no MicroSD.
 
-### Decisão
-Adotar o **`STM32G474RET6`** (`U201`, encapsulamento **LQFP-64**, pitch `0,5 mm`):
-- ARM Cortex-M4F @ `170 MHz` com FPU de precisão simples + aceleradores **CORDIC** (trigonometria) e **FMAC** (filtros digitais);
-- **512 KB Flash** e **128 KB SRAM** (`96 KB` SRAM1+SRAM2 acessível por DMA + `32 KB` CCM SRAM dedicada);
-- **3 instâncias FDCAN** (usadas `FDCAN2` e `FDCAN3`), **3× SPI**, **3× I2C**, **USB Full-Speed** independente e UARTs suficientes sem multiplexador externo;
-- Pino `PB8` (pino 61) dedicado exclusivamente a `BOOT0` (`SW201`), eliminando o conflito com CAN;
-- Cristal HSE externo dedicado **`16 MHz 12 pF`** (`Y201` + `C201/C202 15 pF`).
+**Decisão:** Adotar o `STM32G474RET6` (`U201`, `LQFP-64`, pitch `0,5 mm`):
+- Cortex-M4F @ `170 MHz`, FPU simples, aceleradores CORDIC e FMAC;
+- `512 KB` Flash e `128 KB` SRAM (`96 KB` SRAM1+SRAM2 acessíveis por DMA + `32 KB` CCM SRAM para *stacks* e matrizes do EKF);
+- `3× FDCAN` (usados `FDCAN2` e `FDCAN3`), `3× SPI`, `3× I2C`, USB Full-Speed com pull-up interno em `USB_DP` e UARTs suficientes sem multiplexador externo;
+- `PB8` (pino 61) exclusivo para `BOOT0` (`SW201`);
+- Cristal HSE externo `16 MHz 12 pF` (`Y201`, `X322516MLB4SI` / Mouser `ECS-160-12-33-AGN-TR`) com `C201`/`C202` `15 pF C0G` (para $C_{stray} \approx 4{,}5\text{ pF}$, $C_L = \frac{15 \cdot 15}{15 + 15} + 4{,}5 = 12\text{ pF}$), roteado sobre plano `GND` com comprimentos de `8,06 mm` (`OSC_IN`) e `5,63 mm` (`OSC_OUT`).
 
-### Alternativas Descartadas
-- **`STM32G431CBT6` (LQFP-48):** insuficiente em Flash/RAM para EKF + Zephyr + double-buffering SD; apenas 1× FDCAN; conflito `BOOT0`/`CAN_RX`.
-- **`STM32H743` / `STM32F7` (LQFP-100 / BGA):** maior complexidade de alimentação (SMPS/VCAP/múltiplos domínios), maior custo e footprint mais difícil para soldagem manual na equipe.
-- **`RP2040` / `ESP32-S3`:** ausência de 2× CAN-FD nativo com confiabilidade industrial e periféricos determinísticos equivalentes para aquisição sincronizada.
+**Alternativas descartadas:**
+- `STM32G431CBT6` (`LQFP-48`): pouca RAM/Flash, apenas 1× FDCAN e conflito `BOOT0/CAN`.
+- `STM32H743` (`LQFP-100` / BGA): maior complexidade de alimentação (`VCAP`/SMPS), maior custo e montagem manual mais arriscada.
+- `RP2040` / `ESP32-S3`: sem 2× CAN-FD nativo nem periféricos de temporização equivalentes.
 
-### Consequências e Trade-offs
-- **Prós:** LQFP-64 (`0,5 mm`) ainda é viável para soldagem manual com ferro ponta fina + fluxo; 63 dos 64 pinos aproveitados com folga de periféricos; suporta tanto STM32Cube HAL *bare-metal* quanto Zephyr RTOS.
-- **Contras / Cuidados de Firmware:** Apenas 1 pino GPIO ficou livre (`PB9`, pino 62). Os pinos `PB4` (`CAN2_TX`) e `PB6` (`CAN1_TX`) possuem pull-downs *dead-battery* do periférico UCPD ativos no reset, exigindo `HAL_PWREx_DisableUCPDDeadBattery()` no boot. Os pinos `PA15`, `PB3` e `PB4` exigem debug configurado em modo **SWD apenas** (desabilitando JTAG).
+**Trade-offs:** 63 dos 64 pinos estão ocupados (apenas `PB9` livre). O firmware precisa desabilitar os pull-downs *dead-battery* do UCPD em `PB4`/`PB6` (`UCPD_DBDIS = 1`) no início do boot e manter debug em modo SWD apenas (liberando `PA15`, `PB3` e `PB4` do JTAG).
 
 ---
 
-## ADR-02: Alimentação: Buck `TPS54302`, OR-ing, Dual LDO e PTCs (sem `VBAT_SENSE`)
+## ADR-02 — Alimentação: Proteção 2S–4S, Buck `TPS54302`, OR-ing, Dual LDO e PTCs
 
-### Contexto
-- Na V1 (`DAS-KiCad`), o estágio de entrada teve a pinagem do P-MOSFET `Q1` (`FDN340P`) invertida por uso do símbolo genérico `Simulation_SPICE:PMOS`, os reguladores lineares `LD1117S50`/`LD1117S33` superaqueciam e operavam com capacitores `0402` MLCC fora da faixa de estabilidade (`C15 = 1 µF`), o mux `TPS2116DRL` (`SOT-583-8`) era crítico para soldagem manual e `D7` (`WS2812B`) ficava sem alimentação na bateria (ver [V1_POSTMORTEM.md](V1_POSTMORTEM.md)).
-- A placa precisa operar em bancada via USB-C sem bateria e em voo via bateria LiPo 2S–4S (`7,4 V – 16,8 V`), com tolerância a falhas/curtos em chicotes externos sem derrubar o MCU em voo.
+**Contexto:** Na V1, o P-MOSFET de entrada teve pinagem invertida (`Simulation_SPICE:PMOS`) e os reguladores lineares `LD1117S50`/`LD1117S33` dissipavam `1,5–3,0 W` em LiPo 3S–4S (a `250 mA`), operando com MLCCs `0402` fora da região estável de ESR/capacitância (ver [V1_POSTMORTEM.md](V1_POSTMORTEM.md)). A V2.1 precisa aceitar LiPo 2S–4S (`7,4–16,8 V`), operar em bancada apenas via USB-C sem retorno de corrente para o PC e isolar curtos em chicotes externos.
 
-### Decisão
-Arquitetura de alimentação em estágios (`01_Power_Supply.kicad_sch`):
-1. **Proteção de entrada (`J101` XT30):** P-MOSFET `Q101` (`AO3401A` / `DMP3098L-7`) contra inversão de polaridade, Zener `D102` (`BZX84C9V1`) limitando $|V_{GS}| \le 9{,}1\text{ V}$ (seguro para LiPo 4S com margem frente ao limite $\pm 12\text{ V}$ do gate), TVS `D103` (`SMBJ18A`) contra transientes e capacitor de entrada **`C102` em polímero condutivo `KO-CAP` (`KEMET T521D476M035ATE070`, `47 µF / 35 V`, derating `28 V`, sem $\text{MnO}_2$)** para suportar *hot-plug* de LiPo 4S sem risco de ignição/curto térmico.
-2. **Estágio Buck (`U101 TPS54302`, 4,5–28 V / 3 A):** ajustado por `R103 = 78,7 kΩ` e `R104 = 10 kΩ` ($V_{ref} = 0{,}596\text{ V}$) para **`+5V_BUCK ≈ 5,29 V`** pré-diodo.
-3. **OR-ing passivo Bateria / USB-C:** `D101` (`SS34`, 3 A) na saída do Buck e `D104` (`SS14`, 1 A) em `VBUS`. Com bateria conectada, `+5V ≈ 4,95–5,00 V`, bloqueando `D104` (`VBUS` pós-diodo `≈ 4,6 V`) sem retorno de corrente para o notebook. Apenas com USB-C, a placa liga normalmente em bancada.
-4. **Dois trilhos `3,3 V` independentes:**
-   - **`+3.3V` (Digital):** `U102` (`AP7361C-33E`, SOT-223, 1 A) alimenta MCU, MicroSD, `ZED-F9P`, transceptores CAN e lógica;
-   - **`+3.3VA` (Analógico / Sensores):** `U103` (`AP2112K-3.3`, SOT-23-5, 600 mA, baixo ruído, estável com MLCC) alimenta exclusivamente `ICM-42688-P`, `BMI088`, `MS5611`, `IST8310` e `VDDA`/`VREF+` (via ferrite `FB201 600 Ω`).
-5. **Isolamento de portas externas com fusíveis PTC rearmáveis:** `F101` (`750 mA`) cria `+5V_EXT` e `F102` (`250 mA`) cria `+3V3_EXT`.
-6. **Omissão deliberada de `VBAT_SENSE`:** Não foi adicionado divisor resistivo no ADC para medir `VBAT_PROT`.
+**Decisão (`01_Power_Supply.kicad_sch`):**
 
-### Alternativas Descartadas
-- **Controlador OR-ing com MOSFET ideal (ex.: `LM66200` / `LTC4412`):** maior custo e encapsulamento mais fino; a perda de `~0,3 V` em `D101` foi compensada ajustando o Buck para `5,29 V`.
-- **Trilho `3,3 V` único compartilhado:** picos de corrente do cartão MicroSD (até `100–200 mA`) e do `ZED-F9P` injetariam ruído de comutação nas IMUs e no barômetro.
-- **Divisor `VBAT_SENSE` no ADC:** em configurações de aeronave diferentes, `J101` pode receber uma bateria dedicada da aviônica ou a bateria de propulsão — e, no caso da bateria de propulsão, o VESC já informa tensão e corrente do pack via `CAN1` (`J502`).
+1. **Proteção de entrada (`J101` XT30):**
+   - P-MOSFET `Q101` (`AO3401A` / Mouser `DMP3098L-7`, símbolo `Transistor_FET:AO3401A` com pinagem explícita `1=G, 2=S, 3=D`) contra inversão de polaridade.
+   - Polarização de gate por `R102` (`100 kΩ` de `VBAT_PROT` ao gate) e `R101` (`10 kΩ` do gate ao `GND`), com Zener `D102` (`BZX84C9V1`) entre `VBAT_PROT` e gate:
+     - Em 2S (`7,4 V`): $V_{GS} \approx -7{,}4 \cdot \frac{100}{110} = -6{,}7\text{ V}$ (canal plenamente saturado);
+     - Em 4S (`16,8 V`): `D102` grampeia $|V_{GS}| \le 9{,}1\text{ V}$ (margem segura frente ao limite $\pm 12\text{ V}$ do `AO3401A`; corrente em `R101` de $\frac{16{,}8 - 9{,}1}{10\text{ k}\Omega} \approx 0{,}77\text{ mA}$).
+   - TVS unidirecional `D103` (`SMBJ18A`, $V_{RWM} = 18\text{ V}$) contra transientes indutivos no barramento de bateria.
+   - **Derating de tensão nos capacitores de entrada:** `C102` em polímero condutivo `KO-CAP` (`KEMET T521D476M035ATE070`, `47 µF / 35 V`, Case D `7343-31`), `C103` `10 µF / 35 V` (`0805`) e `C104` `100 nF / 50 V` (`0603`). Em LiPo 4S (`16,8 V`), o estresse de tensão em `C102`/`C103` é $16{,}8 / 35 = 48\%$, bem abaixo do derating recomendado de `20%` (`28 V`) para `KO-CAP`. O uso de polímero condutivo (em vez de tântalo $\text{MnO}_2$) elimina o modo de falha por ignição/curto sob *inrush* de *hot-plug* da LiPo.
 
-### Consequências e Trade-offs
-- **Prós:** Baixa dissipação térmica no Buck; bancada segura via USB-C sem risco de back-feeding; curto em um sensor externo (ex.: Pitot ou rádio) desarma `F101`/`F102` sem resetar o MCU nem perder o log no MicroSD.
-- **Contras:** Em operação alimentada apenas por USB-C, `+5V` cai para `~4,55–4,65 V` (suficiente para os LDOs `3,3 V` e para a lógica, mas periféricos 5 V exigentes ligados em `+5V_EXT` podem ficar abaixo de `4,5 V`). Sem `VBAT_SENSE`, se a equipe usar bateria dedicada de aviônica e quiser monitorar sua carga, precisará fazê-lo externamente ou adicionar o divisor numa revisão futura.
+2. **Regulador Buck `U101` (`TPS54302`, `4,5–28 V`, `3 A`, `400 kHz`):**
+   - Tensão de saída ajustada por `R103 = 78,7 kΩ 1%` e `R104 = 10,0 kΩ 1%` ($V_{ref} = 0{,}596\text{ V}$):
+     $$V_{out} = 0{,}596 \cdot \left(1 + \frac{78{,}7}{10{,}0}\right) = 5{,}287\text{ V} \approx 5{,}29\text{ V}$$
+     *(faixa considerando tolerâncias de $V_{ref}$ e resistores `1%`: `5,15–5,42 V`)*, com `C108` (`100 pF C0G`) de *feedforward*, `L101` (`10 µH` blindado `6045`) e `C105`/`C106` (`2× 22 µF / 16 V` `1206`).
 
----
+3. **OR-ing passivo Bateria / USB-C:**
+   - `D101` (`SS34` / Mouser `B340A-13-F`, Schottky `3 A` em `SMA`) na saída do Buck e `D104` (`SS14`, `1 A` em `SMA`) em `VBUS`.
+   - Com bateria conectada, a queda típica em `D101` ($V_f \approx 0{,}30\text{–}0{,}35\text{ V}$ entre `0,3 A` e `1 A`) resulta em **`+5V ≈ 4,95–5,00 V`**, polarizando reversamente `D104` (`VBUS` pós-diodo `≈ 4,60 V`) e impedindo retorno de corrente ao computador. Alimentada apenas por USB-C, a placa opera em `+5V ≈ 4,55–4,70 V`.
+   - O LED RGB `D203` (`SK6812MINI`) é alimentado a partir de `+5V` através de `D205` (`1N4148W`, $V_f \approx 0{,}65\text{ V}$): na bateria, $V_{DD} \approx 4{,}30\text{ V}$ e $V_{IH} = 0{,}7 \cdot V_{DD} \approx 3{,}01\text{ V} < 3{,}3\text{ V}$ (garantindo nível alto válido a partir de `PB0`, o que não ocorria com diodo Schottky de baixa queda).
 
-## ADR-03: Dual IMU SPI (`ICM-42688-P` e `BMI088`) e Sensores Onboard em `+3.3VA`
+4. **Dois LDOs `3,3 V` estáveis com MLCC e orçamento térmico:**
+   - **`U102` (`AP7361C-33E`, `SOT-223`, `1 A`) → `+3.3V` (Digital):** alimenta MCU, `ZED-F9P`, MicroSD, transceptores CAN e lógica. Em `5,0 V → 3,3 V`:
+     - Carga típica (`220 mA`): $P = (5{,}0 - 3{,}3) \cdot 0{,}22 = 0{,}37\text{ W}$;
+     - Pico estimado com MicroSD + externo (`500 mA`): $P = 1{,}7 \cdot 0{,}50 = 0{,}85\text{ W}$ (dissipado pela aba `Tab` soldada ao cobre de `GND`).
+   - **`U103` (`AP2112K-3.3`, `SOT-23-5`, `600 mA`) → `+3.3VA` (Sensores / Analógico):** alimenta exclusivamente `U301–U304` e `VDDA`/`VREF+` (via `FB201 600 Ω`). Com carga típica de `10 mA` (pico `20 mA`), dissipa apenas **`17–34 mW`**, operando termicamente frio e isolado dos picos de corrente do MicroSD.
 
-### Contexto
-- A versão V2.0 previa apenas uma `BNO055` via I2C (fusão proprietária interna em caixa-preta) e um multiplexador `PCA9548APW`.
-- Para a equipe AeroDesign, há dois requisitos técnicos simultâneos:
-  1. Rodar um **EKF próprio** (alinhado à arquitetura Pixhawk) com acesso a dados inerciais brutos de alta taxa (`1–4 kHz`) e baixo ruído;
-  2. Suportar ambientes de **forte vibração** (motor/hélice/estrutura) para eventualmente extrair dados relevantes para **aeroelasticidade** sem saturar o acelerômetro.
+5. **Proteção de portas externas e omissão de `VBAT_SENSE`:**
+   - Fusíveis PTC rearmáveis `F101` (`750 mA` → `+5V_EXT`) e `F102` (`250 mA` → `+3V3_EXT`) isolam curtos em chicotes externos sem resetar o MCU.
+   - `VBAT_SENSE` não foi adicionado porque, quando ligada à bateria de propulsão, tensão e corrente do pack já chegam do VESC via `CAN1` (`J502`). Se a equipe usar bateria dedicada de aviônica no futuro, `PB9` está livre para um divisor em revisão posterior.
 
-### Decisão
-- **Barramento `SPI2` dedicado exclusivamente às duas IMUs:**
-  - **IMU1 (`U301` — `TDK ICM-42688-P`):** IMU principal de altíssima precisão e baixo ruído de giroscópio para estimação de atitude/EKF;
-  - **IMU2 (`U302` — `Bosch BMI088`):** IMU redundante projetada especificamente para rejeição de vibração mecânica de alta frequência (com CS e interrupções independentes para acelerômetro e giroscópio, e resistores série `R307/R308 22 Ω` em `SDO1/SDO2`).
-- **Barômetro e Magnetômetro onboard em `I2C1`:** `U303` (`MS5611-01BA`, `0x77`) e `U304` (`IST8310`, `0x0C`) alimentados em `+3.3VA` e posicionados na borda direita da placa, afastados da fonte chaveada (`U101`/`L101`) e do buzzer (`BZ201`).
-- **Remoção do multiplexador `PCA9548APW`:** substituído por dois barramentos I2C independentes (`I2C2` em `J301` e `I2C3` em `J302`) + expansão `SPI3` (`J303`), reduzindo pontos de falha no barramento.
-
-### Alternativas Descartadas
-- **Bosch `BNO055` única:** taxa de atualização limitada (`100 Hz` em modo fusão), sem controle sobre a covariância/algoritmo do filtro interno e suscetível a deriva em manobras de alto fator de carga (curvas coordenadas de avião).
-- **IMU única (`ICM-42688-P` apenas):** sem redundância em voo e sem sensor dedicado a vibração extrema/aeroelasticidade.
-
-### Consequências e Trade-offs
-- **Prós:** Redundância real de sensores inerciais; amostragem de alta taxa por DMA via `SPI2`; possibilidade de montar a placa em modo mínimo (sem `U302` se necessário em protótipo inicial) sem impactar `U301`.
-- **Contras:** Os encapsulamentos LGA (`3×2,5 mm`, `4,5×3 mm`, `3×3 mm`, pitch `0,5 mm`) exigem montagem cuidadosa na chapa aquecedora (*hot plate*) com pasta de solda bem dosada — ver [MANUFACTURING_AND_ONBOARDING.md](MANUFACTURING_AND_ONBOARDING.md).
+**Alternativas descartadas:** controlador de diodo ideal (`LM66200`/`LTC4412`, encapsulamento fino e custo maior para ganho marginal já compensado pelo Buck em `5,29 V`); trilho único `3,3 V` (acoplaria transientes do MicroSD nas IMUs e no barômetro).
 
 ---
 
-## ADR-04: GNSS RTK/PPK `ZED-F9P` com `V_USB` Aterrado e Linha RF `50 Ω`
+## ADR-03 — Dual IMU SPI (`ICM-42688-P` + `BMI088`) e Sensores em `+3.3VA`
 
-### Contexto
-- Na V1, ligar `V_USB` (pino 38) do `ZED-F9P` diretamente a `+5V` destruiu o PHY USB de dois módulos (ver [V1_POSTMORTEM.md](V1_POSTMORTEM.md)). Além disso, a trilha RF sem controle de impedância comprometia a relação sinal-ruído ($C/N_0$) nas bandas L1/L2.
+**Contexto:** A V2.0 previa `BNO055` única via I2C (`100 Hz` em fusão interna fechada) e multiplexador `PCA9548APW`. Para estimação de atitude própria (EKF) e coleta de vibração estrutural/aeroelástica, são necessários dados inerciais brutos em alta taxa (`≥ 1 kHz`) e tolerância a vibração de motor/hélice sem saturação do acelerômetro.
 
-### Decisão
-- **Comunicação exclusiva via `USART1` do STM32 (`PA9`/`PA10`):** o USB interno do `ZED-F9P` não é utilizado; conforme o manual de integração da u-blox, o pino 38 (`V_USB`) é **aterrado diretamente no `GND`** e `USB_DM`/`USB_DP` permanecem `NC`. Quando for necessário acessar o *u-center*, o STM32 atua como ponte USB-CDC ↔ UART1.
-- **Controle e sincronismo completo:** `GPS_PPS` (`TIMEPULSE`) ligado a `PA0` (`TIM2_CH1`) + LED `D403`; `GPS_NRST` ligado a `PB2`; `RTK_STAT` ligado ao LED ativo-baixo `D402` (`+3.3V → D402 → R410 → pino 20`); `UART2` exposta em `J402` (`RTCM_UART2`) com resistores série `R408/R409 100 Ω`.
-- **Linha RF `50 Ω` controlada:** conector SMA edge-mount `J401` (`Amphenol 132289`) alinhado diretamente ao pino 2 (`RF_IN`) de `U401`, trilha microstrip reta de `0,18 mm` (`~49,4 Ω` sobre prepreg `3313` de `0,0994 mm`) com antipad em `In1.Cu` (`SMA_J401_In1_Antipad`), Bias-T ativo (`R401 10 Ω` + `C405 100 nF` + `L401 47 nH` `LQW18AN47NG00D`), DC-block `C406` (`47 pF C0G`) e proteção ESD de baixa capacitância `D401` (`PESD5V0X1BA`).
+**Decisão:**
+- **`SPI2` dedicado às duas IMUs em `+3.3VA`:** `U301` (`ICM-42688-P`, baixo ruído para navegação/EKF) e `U302` (`BMI088`, alta rejeição a vibração, CS e interrupções independentes para acelerômetro e giroscópio, `R307`/`R308 22 Ω` em `SDO1`/`SDO2`).
+- **`I2C1` dedicado a barômetro e magnetômetro em `+3.3VA`:** `U303` (`MS5611-01BA`, `0x77`) e `U304` (`IST8310`, `0x0C`), posicionados na borda direita da placa, afastados do Buck (`U101`/`L101`) e do buzzer (`BZ201`).
+- **Remoção do `PCA9548APW`:** substituído por `I2C2` (`J301`), `I2C3` (`J302`) e `SPI3` (`J303`) nativos do MCU.
 
-### Alternativas Descartadas
-- **USB dedicada ao `ZED-F9P` com divisor resistivo para `3,3 V`:** exigia segundo cabo/conector ou chaveamento complexo e apresentava risco de *back-powering* quando o `VCC` principal estava em `0 V`.
-
-### Consequências e Trade-offs
-- **Prós:** Eliminação definitiva do risco de queima do `ZED-F9P` por sobretensão; apenas um cabo USB-C (`J201`) para toda a placa; trilha RF curta (`~10,5 mm`) e casada em `50 Ω`.
-- **Contras:** Configurar o `ZED-F9P` no *u-center* exige um firmware simples de ponte serial (*UART passthrough*) gravado no STM32 — que já faz parte da suíte de testes planejada em `firmware/`.
+**Trade-offs:** os encapsulamentos LGA de `0,5 mm` (`U301`, `U302`, `U304`) exigem soldagem cuidadosa em *hot plate* (preferencialmente com estêncil `F.Cu`), mas a placa pode operar em bancada mesmo se `U302` ou `U304` não estiverem montados.
 
 ---
 
-## ADR-05: Dual CAN-FD (`TCAN332D`) e Entrada `RC_IN` (`J504`) para Arquitetura Distribuída
+## ADR-04 — GNSS RTK/PPK `ZED-F9P` com `V_USB` Aterrado e Microstrip `50 Ω`
 
-### Contexto
-- A aeronave precisa coletar telemetria de propulsão do **VESC** e, na visão de médio/longo prazo da iniciativa, conectar uma rede distribuída de sensores ao longo da asa e fuselagem: **múltiplos tubos de Pitot (ex.: 4 sondas)** para mapeamento de pressão diferencial, nós de medição de **deflexão das superfícies de comando** e sensores de **esforços estruturais / fator de carga**.
-- Adicionalmente, a equipe precisa registrar os **comandos do rádio RC** para correlacionar o comando enviado pelo piloto com a deflexão real medida nas superfícies.
+**Contexto:** A alimentação direta de `V_USB` em `+5 V` destruiu o PHY USB do `ZED-F9P` nas duas unidades da V1, e a ausência de controle de impedância/proteção degradava o front-end RF.
 
-### Decisão
-- **Dual CAN-FD isolado por função:**
-  - **`CAN1` (`FDCAN2`, `U501 TCAN332D` → `J502`):** dedicado ao **VESC** (pino 1 `NC` para nunca colidir o 5 V do VESC com o `+5V` do DAS);
-  - **`CAN2` (`FDCAN3`, `U502 TCAN332D` → `J503`):** dedicado à **rede de nós sensores externos** (fornecendo `+5V_EXT` protegido por PTC `F101` no pino 1);
-  - Ambos com TVS bidirecional dedicado (`D501`/`D502 NUP2105L`) e terminação *split* `120 Ω` (`2× 60 Ω + 4,7 nF`) selecionável via *solder jumpers* (`JP501/JP502` e `JP503/JP504`).
-- **Porta `RC_IN` (`J504`, `USART3` `PB10/PB11` + ESD `U503 USBLC6-2SC6` em `+3.3V` + `R509/R510 1 kΩ`):** suporta nativamente protocolos seriais/multiplexados de rádio `3,3 V` (`SBUS` invertido via `RXINV` em hardware do STM32G4 sem inversor externo, `CRSF`/`ELRS`, e `CPPM` via `TIM2_CH4` em `PB11`). Como `PB10`/`PB11` são pinos `TT_a` (`3,6 V` máx.), o pino `VBUS` de `U503` é referenciado em **`+3.3V`** (com `C507` local) e `R509`/`R510` limitam corrente em `1 kΩ`.
-- **Telemetria RF (`J505`, `USART2`) + Expansão (`J506`, `LPUART1`):** portas seriais dedicadas para rádio modem (XBee / SiK / LoRa) e expansão futura, ambas com resistores série `100 Ω` e `+5V_EXT`.
+**Decisão:**
+- **USB interna do `ZED-F9P` desabilitada:** pino 38 (`V_USB`) aterrado em `GND`; `USB_DM`/`USB_DP` desconectados (conforme manual de integração u-blox). Comunicação exclusiva em `3,3 V` via `USART1` (`PA9`/`PA10` com `R402`/`R403 22 Ω`), `GPS_PPS` (`PA0`) e `GPS_NRST` (`PB2`). Acesso ao *u-center* feito via ponte serial USB-CDC ↔ `USART1` no STM32.
+- **Linha RF `50 Ω` controlada:** conector SMA de borda `J401` (`Amphenol 132289`) alinhado ao pino 2 (`RF_IN`) de `U401`, com comprimento total de **`10,5 mm`**. No stackup `JLC04161H-3313` (cobre `F.Cu` $t = 35\ \mu\text{m}$, prepreg `3313` $h = 0{,}0994\text{ mm}$, $\varepsilon_r = 4{,}05$), uma microstrip de largura **`w = 0,18 mm`** resulta em $\varepsilon_{eff} \approx 3{,}12$ e **$Z_0 \approx 49\text{–}50\ \Omega$**.
+- **Continuidade e proteção RF:** recorte de antipad em `In1.Cu` (`SMA_J401_In1_Antipad`) sob o pad central de `J401`, Bias-T (`R401 10 Ω` + `C405 100 nF` + `L401 47 nH` `LQW18AN47NG00D`), DC-block `C406` (`47 pF C0G`) e ESD de baixa capacitância `D401` (`PESD5V0X1BA`).
 
-### Alternativas Descartadas
-- **Barramento I2C longo pela asa para 4 Pitots:** I2C não tolera cabos longos nem ruído EMI do ESC/motor; CAN diferencial com terminação `120 Ω` é imune a ruído de modo comum e suporta *daisy-chain* multi-nó.
-- **Múltiplas entradas PWM paralelas (6–8 pinos dedicados):** consumiria 6–8 pinos do MCU e um conector volumoso; protocolos multiplexados (`SBUS`, `CRSF`, `CPPM`) entregam todos os canais do rádio em 1 ou 2 fios.
-
-### Consequências e Trade-offs
-- **Prós:** Separa o domínio crítico de propulsão (`CAN1`) da rede experimental de sensores (`CAN2`); escala facilmente para dezenas de nós distribuídos na aeronave.
-- **Contras / Atenção Operacional:** `J504` (`RC_IN`) possui apenas 1 linha RX e 1 linha TX. Portanto, receptores que entregam **apenas PWM paralelo por canal** (1 fio por servo) exigem ou um receptor com saída **SBUS / CPPM / CRSF** (padrão na maioria dos receptores FrSky/ELRS/FlySky atuais) ou um conversor PWM→SBUS/CAN externo.
+**Trade-offs:** configurar o `ZED-F9P` pelo *u-center* requer firmware de ponte serial no STM32, mas elimina definitivamente o risco de sobretensão/*back-powering* e reduz o cabeamento da placa a um único USB-C.
 
 ---
 
-## ADR-06: Conectores JST-PH 2.0 mm SMD Horizontais no `B.Cu` e Passivos `0603+`
+## ADR-05 — Dual CAN-FD (`TCAN332D`) e Entrada `RC_IN` (`J504`)
 
-### Contexto
-- A placa é um projeto de continuidade da equipe AeroDesign ITA e precisa caber em diferentes configurações de fuselagem (classe Regular atual e eventual retorno à classe Advanced).
-- Na V1, o uso extensivo de passivos `0402` tornou a soldagem manual extremamente difícil. Além disso, conectores miniatura como JST-GH (`1,25 mm`) são difíceis de crimpar manualmente sem ferramentas caras e falham com frequência quando montados por alunos iniciantes.
+**Contexto:** A arquitetura prevista exige leitura de telemetria do VESC e conexão de nós distribuídos ao longo da asa/fuselagem (sondas Pitot, sensores de deflexão de superfícies e esforço estrutural), além da captura dos comandos do receptor RC.
 
-### Decisão
-- **Conectores externos padronizados em JST-PH 2.0 mm SMD horizontais** (`S4B-PH-SM4-TB` / `S6B-PH-SM4-TB`) posicionados na **face inferior (`B.Cu`)**, apontando para fora nas bordas da PCB;
-- **Pinagem consistente** com **`GND` sempre no último pino** (pino 4 nos 4P e pino 6 no 6P) e alimentação (`+5V_EXT` / `+3V3_EXT` / `NC`) sempre no pino 1, com legenda completa na serigrafia `B.SilkS`;
-- **Entrada de bateria `J101` em XT30 horizontal** (`AMASS XT30PW-M`) e **USB-C `J201` + SMA `J401`** em perfil baixo nas bordas;
-- **Passivos discretos padronizados em `0603` / `0805` / `1206`** com footprints `HandSolder` (exceto `C406` na linha RF `50 Ω`, que usa `0603` padrão para evitar excesso de capacitância parasita nos pads).
+**Decisão:**
+- **`CAN1` (`FDCAN2`, `U501 TCAN332D` → `J502`):** dedicado ao VESC, com pino 1 desconectado (`NC`) para nunca colidir o `5 V` do VESC com o `+5V` do DAS.
+- **`CAN2` (`FDCAN3`, `U502 TCAN332D` → `J503`):** dedicado à rede de nós sensores externos, fornecendo `+5V_EXT` (`F101 750 mA`) no pino 1.
+- Ambos possuem TVS bidirecional (`D501`/`D502 NUP2105L`) e terminação *split* `120 Ω` (`2 × 60,4 Ω 1%` — `RC0603FR-0760R4L`, rotulados `60R` no esquemático — + `4,7 nF / 50 V`) habilitável por *solder jumpers* (`JP501–JP504`, abertos por padrão).
+- **`RC_IN` (`J504`, `USART3` `PB10`/`PB11`):** suporta protocolos seriais/multiplexados (`SBUS` invertido via `RXINV` em hardware do STM32G4, `CRSF`/`ELRS` e `CPPM` via `TIM2_CH4`). Como `PB10`/`PB11` são pinos **`TT_a` (`3,6 V` máx., não 5 V-tolerantes)** segundo o datasheet `DS12288`, o ESD `U503` (`USBLC6-2SC6`) e `C507` são referenciados a **`+3.3V`** e as linhas recebem resistores série `R509`/`R510` de **`1 kΩ`**.
+- **`TELEM_RF` (`J505`, `USART2`) e `UART_EXP` (`J506`, `LPUART1`):** pinos `FT_a` (`5 V`-tolerantes) com resistores série `100 Ω` e `+5V_EXT`.
 
-### Alternativas Descartadas
-- **JST-GH 1.25 mm (padrão Pixhawk):** mais compacto, mas muito difícil de crimpar e reparar em pista/laboratório universitário.
-- **JST-PH verticais no `F.Cu` (como na V2.0):** aumentam a altura total com os cabos plugados e dificultam encaixe em fuselagens estreitas ou sob bandejas.
-
-### Consequências e Trade-offs
-- **Prós:** Perfil vertical baixo, facilidade de crimpagem de chicotes pela equipe, encaixe flexível em diversos aeromodelos e soldagem manual viável dos passivos.
-- **Contras:** Conectores SMD na face inferior (`B.Cu`) exigem boa solda nas abas mecânicas (`MP`) para não arrancar pads ao desconectar chicotes e impõem sequência de montagem em 2 etapas (ver [MANUFACTURING_AND_ONBOARDING.md](MANUFACTURING_AND_ONBOARDING.md)). A geometria externa atual (`60 × 100 mm`, corpo `60 × 90 mm` com 4 orelhas semicirculares M3) pode ser revisada para contorno retangular limpo em uma futura revisão mecânica, se desejado.
+**Trade-offs:** `J504` não aceita canais PWM individuais em paralelo nem sinais lógicos `5 V` diretos — exige receptor com saída serial `3,3 V` (`SBUS`, `CRSF` ou `CPPM`) ou conversor externo.
 
 ---
 
-## ADR-07: PCB 4 Camadas `SIG-GND-GND-SIGPWR` (`JLC04161H-3313` ENIG)
+## ADR-06 — Conectores JST-PH SMD Horizontais no `B.Cu` e Passivos `0603+`
 
-### Contexto
-- A placa concentra em `60 × 100 mm` um receptor GNSS multibanda `1,575 / 1,227 GHz`, um Buck chaveado `TPS54302`, cristal `16 MHz`, USB Full-Speed, 2× CAN-FD e sensores inerciais de baixo ruído.
+**Contexto:** Na V1, `46` passivos `0402` dificultaram severamente a montagem manual. Conectores finos como JST-GH (`1,25 mm`) falham com frequência quando crimpados manualmente em laboratório universitário, e conectores verticais no `F.Cu` (V2.0) elevam o perfil vertical dentro da fuselagem.
 
-### Decisão
-Adotar PCB de **4 camadas** no stackup padrão **JLCPCB `JLC04161H-3313`** (`1,6 mm` nominal) com acabamento **ENIG**:
-- **`F.Cu` (`35 µm`):** componentes ativos principais, linha RF `50 Ω` (`0,18 mm`), par USB (`0,20 mm`, gap `0,20 mm`), cristal HSE e ilhas/polígonos locais de potência (`VBAT_PROT`, `SW`, `+5V_BUCK`, `+5V`, `+3.3V`);
-- **Prepreg `3313` (`0,0994 mm`, $\varepsilon_r = 4{,}05$):** acoplamento estreito entre sinais de `F.Cu` e plano de retorno;
-- **`In1.Cu` (`35 µm`):** **plano `GND` contínuo** (com único recorte intencional `SMA_J401_In1_Antipad` sob o pad central de `J401`);
+**Decisão:**
+- 9 conectores externos em **JST-PH `2,0 mm` SMD horizontais** (`S4B-PH-SM4-TB` / `S6B-PH-SM4-TB`) na face inferior (`B.Cu`), apontando para fora nas bordas da PCB, com `GND` sempre no último pino e alimentação/`NC` no pino 1.
+- Entrada de bateria `J101` em `XT30PW-M` horizontal, `J201` USB-C e `J401` SMA em perfil baixo nas bordas.
+- Passivos discretos padronizados em `0603`/`0805`/`1206` com footprints `HandSolder` (exceção: `C406` `47 pF` na microstrip RF usa `0603` nominal para minimizar capacitância parasita).
+
+**Trade-offs:** conectores SMD no `B.Cu` exigem soldagem mecânica sólida nas abas `MP` (ligadas ao `GND`) e montagem em duas etapas (*hot plate* apenas em `F.Cu`, ferro de solda em `B.Cu`).
+
+---
+
+## ADR-07 — Stackup 4 Camadas `SIG / GND / GND / SIG+PWR` (`JLC04161H-3313`, ENIG)
+
+**Contexto:** A V1 utilizava `In2.Cu` como plano `+3V3`, forçando sinais de `B.Cu` a retornar por um trilho de alimentação, e não especificava acabamento superficial (`Finish: None`). Na V2.1 há cinco trilhos distintos (`+5V`, `+3.3V`, `+3.3VA`, `+5V_EXT`, `+3V3_EXT`), além de RF `1,2/1,5 GHz`, Buck `400 kHz`, USB FS e Dual CAN-FD em `60 × 100 mm`.
+
+**Decisão:** Adotar o stackup 4 camadas **JLCPCB `JLC04161H-3313`** (`1,6 mm`, cobre `1 oz` / `35 µm` em todas as camadas) com acabamento **ENIG**:
+- **`F.Cu`:** CIs principais, RF `50 Ω` (`0,18 mm`), USB FS (`0,20 mm`), HSE e polígonos locais de potência;
+- **Prepreg `3313` (`0,0994 mm`, $\varepsilon_r = 4{,}05$)**;
+- **`In1.Cu`:** plano `GND` sólido (único recorte: `SMA_J401_In1_Antipad`);
 - **Core FR4 (`1,265 mm`, $\varepsilon_r = 4{,}6$)**;
-- **`In2.Cu` (`35 µm`):** **segundo plano `GND` contínuo**, garantindo retorno imediato também para os sinais de `B.Cu` (CAN1, CAN2, MicroSD, UARTs e conectores) e forte blindagem entre faces;
-- **`B.Cu` (`35 µm`):** conectores JST-PH, slot MicroSD, transceptores CAN e distribuição de trilhos;
-- **336 vias de `GND`** (`0,6 / 0,3 mm`) costurando os planos de referência em toda a placa.
+- **`In2.Cu`:** segundo plano `GND` sólido, garantindo retorno direto também para `B.Cu` (CAN1, CAN2, MicroSD, UARTs) e blindagem entre faces;
+- **`B.Cu`:** conectores JST-PH, MicroSD, transceptores CAN e distribuição de alimentação;
+- `489` vias (`0,6 mm` / `0,3 mm`), das quais `336` costuram `In1.Cu` e `In2.Cu` no `GND`.
 
-### Alternativas Descartadas
-- **PCB 2 camadas:** inviável manter `50 Ω` em largura prática (`~3 mm` em `1,6 mm` FR4) e impossível garantir plano de retorno contínuo sob RF, Buck e IMUs simultaneamente.
-- **Stackup `SIG / GND / PWR / SIG` (usado na V1 com `In2.Cu = +3V3`):** com 5 trilhos distintos na V2.1 (`+5V`, `+3.3V`, `+3.3VA`, `+5V_EXT`, `+3V3_EXT`), usar ou dividir `In2.Cu` como plano de alimentação obrigaria sinais roteados em `B.Cu` (CAN-FD, MicroSD, UARTs) a referenciar um trilho de alimentação em vez de `GND` (como ocorreu na V1) ou cruzar fendas. Manter `In1.Cu` e `In2.Cu` como planos `GND` sólidos oferece referência limpa para ambas as faces externas.
-- **Acabamento HASL (padrão implícito na V1 com `Finish: None`):** irregularidade na altura do estanho dificulta o assentamento plano dos LGAs (`0,5 mm` pitch) e do `ZED-F9P` (`54` pads) na chapa aquecedora.
-
-### Consequências e Trade-offs
-- **Prós:** Excelente integridade de sinal e imunidade EMI em ambas as faces; impedância RF `50 Ω` obtida com trilha fina de `0,18 mm`; acabamento **ENIG** perfeitamente plano para soldagem de LGAs e QFP.
-- **Contras:** Custo um pouco maior do que HASL 2 camadas; distribuição de alimentação feita por polígonos e trilhas dedicadas em `F.Cu`/`B.Cu` em vez de plano dedicado interno (mitigado por desacoplamento local junto a cada CI e conector).
+**Trade-offs:** maior custo frente a HASL 2 camadas e alimentação distribuída por trilhas/polígonos nas camadas externas (compensada por desacoplamento local junto a cada CI e conector). Em contrapartida, o acabamento ENIG oferece planaridade adequada para os LGAs de `0,5 mm` e para o `ZED-F9P`, e o prepreg fino permite `50 Ω` em `0,18 mm`.

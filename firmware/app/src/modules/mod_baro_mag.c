@@ -1,15 +1,12 @@
 /*
  * Modulo 03 — Barometro MS5611-01BA (0x77) e Magnetometro IST8310 (0x0C) em I2C1
  *
- * NOTA DE APRENDIZADO (ZEPHYR):
- * O Zephyr v4.1.0 tem driver upstream para o MS5607 (coeficientes diferentes do MS5611).
- * Aqui implementamos drivers C limpos e diretos sobre a API I2C do Zephyr para
- * ambos os chips de I2C1 (MS5611 0x77 e IST8310 0x0C) seguindo os datasheets oficiais.
+ * Drivers I2C diretos (Zephyr v4.1.0 possui driver upstream apenas para MS5607,
+ * cujas equacoes de compensacao diferem das do MS5611).
  *
- * Comandos no Shell:
- *   das baro  -> Reset + leitura PROM + conversao OSR=4096 (hPa, C e altitude ISA)
- *   das mag   -> Reset PB1 + confere WAI=0x10 + leitura X/Y/Z em uT
- *   (Dica: use 'i2c scan i2c@40005400' no Shell para ver 0x0C e 0x77 no barramento!)
+ * Comandos:
+ *   das baro -> Reset, leitura PROM e conversao OSR=4096 (hPa, C, altitude ISA)
+ *   das mag  -> Reset PB1, valida WAI=0x10 e leitura X/Y/Z em uT
  */
 
 #include <math.h>

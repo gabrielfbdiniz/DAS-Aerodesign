@@ -1,13 +1,7 @@
 /*
- * DeviceTree da Placa DAS V2.1 — Equipe AeroDesign ITA
+ * DeviceTree da placa DAS V2.1 — AeroDesign ITA
  * MCU: U201 = STM32G474RET6 (LQFP-64, 512 KB Flash, 128 KB SRAM)
- *
- * Fonte unica de verdade de hardware: docs/INTERFACES_AND_PINOUT.md
- *
- * NOTA DE APRENDIZADO (ZEPHYR):
- * O DeviceTree (.dts) descreve TODO o hardware da placa fora do codigo C.
- * Assim, os arquivos .c da aplicacao apenas "pedem" ao Zephyr dispositivos por
- * apelido (alias/label), sem precisar decorar pinos nem registradores!
+ * Referencia de pinagem: docs/INTERFACES_AND_PINOUT.md
  */
 
 /dts-v1/;

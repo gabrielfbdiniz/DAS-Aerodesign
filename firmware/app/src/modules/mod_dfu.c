@@ -1,14 +1,9 @@
 /*
- * Modulo 00 — Informacoes do Sistema e Salto por Software para USB-C DFU
+ * Modulo 00 — Informacoes do sistema e salto por software para ROM USB-C DFU
  *
- * Comandos no Shell:
- *   das info  -> Exibe versao, clock real (confirma HSE 16 MHz -> 170 MHz) e placa
- *   das dfu   -> Reinicia direto no Bootloader ROM USB-C DFU da ST (0x1FFF0000)
- *
- * POR QUE ISSO E UTIL?
- * Permite atualizar o firmware apenas pelo cabo USB-C (J201) usando dfu-util
- * ou STM32CubeProgrammer, sem precisar de ST-Link nem apertar SW201 (BOOT0)
- * quando a placa estiver fechada dentro da fuselagem.
+ * Comandos:
+ *   das info -> Versao, board, SYSCLK (HSE 16 MHz -> 170 MHz) e uptime
+ *   das dfu  -> Remapeia System Memory (0x1FFF0000) e salta para o bootloader ROM
  */
 
 #include <zephyr/kernel.h>

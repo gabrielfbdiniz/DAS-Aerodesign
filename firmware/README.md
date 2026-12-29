@@ -1,153 +1,128 @@
-# Firmware — DAS V2.1 (`Zephyr RTOS` + `STM32G474RET6`)
+# Firmware — DAS V2.1 (Zephyr RTOS + `STM32G474RET6`)
 
-**Status Atual:** 🟢 **Compilando com 0 erros (`Zephyr v4.1.0` + `SDK 0.17.0`)** — `zephyr.bin` gerado para `das_v2_1` (`FLASH: 164,7 KB / 512 KB = 31,4%` | `RAM: 46,8 KB / 128 KB = 35,7%`), aguardando gravação e validação física na placa montada.
+**Status:** Esqueleto inicial (*scaffold*) de *bring-up* em **Zephyr RTOS v4.1.0** (`SDK 0.17.0`). A compilação para a placa `das_v2_1` conclui com `0` erros (`~165 KB` / `31,4%` Flash, `~47 KB` / `35,7%` RAM), mas o código **ainda não foi gravado nem validado em hardware** (a PCB V2.1 aguarda fabricação).
 
-> **Fonte única de pinagem, conectores, endereços I2C/SPI e orçamento de corrente:** consulte **[docs/INTERFACES_AND_PINOUT.md](../docs/INTERFACES_AND_PINOUT.md)**.
+Pinagem, conectores, endereços I2C/SPI e requisitos de hardware: [docs/INTERFACES_AND_PINOUT.md](../docs/INTERFACES_AND_PINOUT.md).
 
 ---
 
-## 1. Arquitetura em 2 Camadas (Pensada para a Equipe do ITA)
+## 1. Estrutura do Diretório
 
-O firmware foi dividido intencionalmente em duas camadas para que **novos membros (1º/2º ano e Engenharia Aeronáutica)** possam escrever algoritmos em **C padrão** sem precisar lidar com registradores nem DeviceTree:
+A definição de placa (`boards/ita/das_v2_1/`) fica separada dos módulos de aplicação (`app/src/modules/`) para isolar DeviceTree e inicialização de baixo nível do código C dos subsistemas:
 
 ```text
 firmware/
-├── west.yml                         # Manifesto Zephyr v4.1.0 (baixa apenas cmsis, hal_stm32 e fatfs)
-├── zephyr/module.yml                # Expõe boards/ita/das_v2_1/ automaticamente para o west
-├── boards/ita/das_v2_1/             # [CAMADA 1 — INFRAESTRUTURA DE HARDWARE]
-│   ├── board.yml                    # Metadados HWMv2 (nome: das_v2_1, SoC: stm32g474xx)
+├── west.yml                         # Manifesto Zephyr v4.1.0 (import restrito: cmsis, hal_stm32, fatfs)
+├── zephyr/module.yml                # Expõe boards/ita/das_v2_1/ para o west
+├── tools/                           # Scripts PowerShell de setup e build no Windows
+├── boards/ita/das_v2_1/             # Definição de placa (HWMv2)
+│   ├── board.yml                    # Nome: das_v2_1, SoC: stm32g474xx
 │   ├── Kconfig.das_v2_1             # Seleciona SOC_STM32G474XX
-│   ├── das_v2_1_defconfig           # Defaults da placa + saída .bin/.hex automática
-│   ├── board.cmake                  # Runners dfu-util (USB-C), STM32CubeProgrammer e OpenOCD
-│   ├── board.c                      # SYS_INIT PRE_KERNEL_1: LL_PWR_DisableDeadBatteryPD() (PB4/PB6 CAN!)
-│   └── das_v2_1.dts                 # DeviceTree completo: HSE 16MHz→170MHz, USB, SPI1-3, I2C1-3, UARTs, FDCAN2/3
-└── app/                             # [CAMADA 2 — APLICAÇÃO E MÓDULOS EM C PURO]
-    ├── CMakeLists.txt               # Lista de módulos compilados
-    ├── prj.conf                     # Kconfig: USB-CDC, Shell, ICM42688, BMI088, MS5611, FatFs, FDCAN
+│   ├── das_v2_1_defconfig           # Defaults da placa + saída .bin/.hex
+│   ├── board.cmake                  # Runners dfu-util, STM32CubeProgrammer e OpenOCD
+│   ├── board.c                      # PRE_KERNEL_1: LL_PWR_DisableDeadBatteryPD() (PB4/PB6 CAN)
+│   └── das_v2_1.dts                 # HSE 16 MHz → 170 MHz, USB-CDC, SPI1–3, I2C1–3, UARTs, FDCAN2/3
+└── app/                             # Aplicação de bring-up (Shell USB-C)
+    ├── CMakeLists.txt
+    ├── prj.conf                     # Kconfig: USB-CDC, Shell, ICM42688, BMI088, FatFs, FDCAN
     └── src/
-        ├── main.c                   # Boot mínimo (USB-C Shell + heartbeat D202 em PC13)
-        ├── das_common.h             # Cabeçalho compartilhado do menu raiz "das"
-        └── modules/                 # Cada subsistema vive no seu próprio arquivo C isolado:
-            ├── mod_dfu.c            # das info | das dfu (salto por software p/ ROM USB-C DFU)
-            ├── mod_ui.c             # das ui   (LED D202, Buzzer BZ201, RGB D203 SK6812MINI)
-            ├── mod_imu.c            # das imu  (U301 ICM-42688-P + U302 BMI088 via SPI2)
-            ├── mod_baro_mag.c       # das baro (U303 MS5611) | das mag (U304 IST8310 0x0C)
-            ├── mod_gnss.c           # das gnss (U401 ZED-F9P USART1 + ponte transparente u-center)
+        ├── main.c                   # Console USB-C ("das> ") + heartbeat D202 (PC13)
+        ├── das_common.h             # Versão e macros do menu raiz "das"
+        ├── das_protocol.h           # Especificação de structs do protocolo binário (ainda não incluída nos módulos)
+        └── modules/
+            ├── mod_dfu.c            # das info | das dfu (salto para ROM USB-C DFU)
+            ├── mod_ui.c             # das ui   (D202, BZ201 PWM, D203 SK6812MINI bit-bang DWT)
+            ├── mod_imu.c            # das imu  (U301 ICM-42688-P + U302 BMI088 em SPI2)
+            ├── mod_baro_mag.c       # das baro (U303 MS5611 0x77) | das mag (U304 IST8310 0x0C)
+            ├── mod_gnss.c           # das gnss (U401 ZED-F9P USART1 + ponte u-center)
             ├── mod_sd.c             # das sd   (J501 MicroSD SPI1 + FatFs /SD:)
             ├── mod_can.c            # das can  (FDCAN2 CAN1 VESC + FDCAN3 CAN2 Expansão)
-            └── mod_rc_serial.c      # das rc   (FrSky/Futaba SBUS RXINV em J504) | das uart (J505/J506)
+            └── mod_rc_serial.c      # das rc   (SBUS RXINV em J504) | das uart (J505/J506)
 ```
 
-### Por que o `main.c` não inicializa sensores automaticamente no boot?
-Em uma placa soldada manualmente, manter o boot mínimo (apenas USB-C + Shell + heartbeat) garante que **um sensor com problema de solda nunca trava a placa** — você sempre consegue abrir o terminal `das> ` na USB-C e testar cada bloco um por um.
+**Comportamento no boot:** os drivers habilitados em `das_v2_1.dts` executam sua rotina de inicialização durante o boot do kernel; se um sensor não responder por ausência ou falha de solda, o Zephyr marca o dispositivo como não pronto (`device_is_ready() == false`) sem travar o sistema. O `main()` sobe apenas o console USB-C (`das> `) e o *heartbeat* em `D202`, deixando os testes de leitura sob demanda no shell.
+
+**O que ainda NÃO existe neste firmware:** gravação contínua de voo em `.bin` no MicroSD, telemetria binária via `das_protocol.h`, EKF/estimação de atitude, decodificação de telemetria VESC e leitura de nós CAN2.
 
 ---
 
-## 2. Instalação do Ambiente Zephyr
+## 2. Instalação e Build
 
-> **Guia completo passo a passo (Windows Nativo, Linux/WSL2, scripts automáticos e troubleshooting de erros reais):** consulte **[firmware/SETUP.md](SETUP.md)**.
+Instruções detalhadas de instalação (Windows, Linux/WSL2 e solução de problemas com CMake 4.x / Zephyr SDK): [firmware/SETUP.md](SETUP.md).
 
-Resumo rápido no Windows (a partir da raiz do repositório):
+Comandos rápidos no Windows (a partir da raiz do repositório):
+
 ```powershell
-# 1ª vez no PC (configura C:\zephyr_das, venv, Zephyr v4.1.0 e SDK ARM):
+# Setup inicial (cria C:\zephyr_das, venv, Zephyr v4.1.0 e SDK ARM)
 .\firmware\tools\setup_windows.ps1
 
-# No dia a dia (compilação incremental ~3 s):
+# Build incremental
 .\firmware\tools\build.ps1
-# Após alterar .dts ou prj.conf:
+
+# Build limpo (necessário após editar .dts, prj.conf ou CMakeLists.txt)
 .\firmware\tools\build.ps1 -Clean
 ```
 
----
+No Linux/WSL2 (dentro de `~/zephyr_das` com `.venv` ativado):
 
-## 3. Como Compilar e Gravar via USB-C (Sem Precisar de ST-Link!)
-
-### 3.1 Compilar para a placa `das_v2_1`
-Dentro do workspace Zephyr (com o venv ativado):
 ```bash
 west build -p auto -b das_v2_1 das-firmware/app
 ```
-Os binários gerados ficam em:
-- `build/zephyr/zephyr.bin` (para USB-C DFU)
-- `build/zephyr/zephyr.hex` / `zephyr.elf` (para STM32CubeProgrammer / debug SWD)
 
-### 3.2 Gravar pela USB-C (`J201`) usando a ROM DFU nativa do STM32G474
-O `STM32G474RET6` possui **bootloader USB-C DFU permanente na ROM de fábrica** (`0x1FFF0000`, impossível de corromper):
-
-1. **Coloque a placa em modo DFU** de uma de duas formas:
-   - **Primeira gravação (ou placa travada):** segure **`SW201` (`BOOT0`)** → pressione e solte **`SW202` (`RESET`)** → solte `SW201`;
-   - **Com este firmware já rodando:** abra o terminal USB-C e digite **`das dfu`** (não precisa apertar botão físico!).
-2. **Grave o firmware:**
-   - Via CLI (`dfu-util`):
-     ```bash
-     west flash --runner dfu-util
-     # ou diretamente:
-     dfu-util -a 0 -s 0x08000000:leave -D build/zephyr/zephyr.bin
-     ```
-   - Via interface gráfica (Windows): abra o **STM32CubeProgrammer**, selecione **USB** no canto superior direito, clique em **Connect**, escolha `build/zephyr/zephyr.bin` no endereço `0x08000000` e clique em **Start Programming**.
-   - *(Para debug passo a passo com breakpoints via ST-Link em `J202`: `west flash --runner stm32cubeprogrammer` ou `west debug --runner openocd`.)*
+Saídas geradas em `build/zephyr/`: `zephyr.bin` (USB DFU), `zephyr.hex` e `zephyr.elf`.
 
 ---
 
-## 4. Manual de Comandos do Console USB-C (`das> `)
+## 3. Gravação via USB-C DFU ou SWD
 
-Após gravar e resetar a placa, conecte um terminal serial (VS Code Serial Monitor, PuTTY, TeraTerm ou `minicom`) na porta COM virtual **`DAS V2.1 AeroDesign ITA`** (qualquer baud rate, ex.: `115200` — certifique-se de que **DTR** está habilitado no terminal). Pressione `Enter` para ver o prompt `das> `.
+O `STM32G474RET6` possui bootloader USB DFU em ROM (`0x1FFF0000`).
 
-| Comando | Subsistema / Hardware | O que Faz |
+1. **Entrar em modo DFU:**
+   - Primeira gravação ou recuperação: segurar `SW201` (`BOOT0`), pressionar/soltar `SW202` (`RESET`) e soltar `SW201`;
+   - Com o firmware já em execução: executar `das dfu` no console USB-C.
+2. **Gravar:**
+   - CLI: `west flash --runner dfu-util` (ou `dfu-util -a 0 -s 0x08000000:leave -D build/zephyr/zephyr.bin`);
+   - GUI: STM32CubeProgrammer em modo **USB**, gravando `zephyr.bin` em `0x08000000`;
+   - Debug SWD (`J202` + ST-Link): `west flash --runner stm32cubeprogrammer` ou `west debug --runner openocd`.
+
+---
+
+## 4. Comandos do Shell (`das> `)
+
+Conectar um terminal serial na porta COM virtual **`DAS V2.1 AeroDesign ITA`** com **DTR habilitado** e pressionar `Enter`.
+
+| Comando | Subsistema | Função |
 | :--- | :--- | :--- |
-| `das info` | Sistema / Clock `Y201` | Mostra versão do firmware, placa, `SYSCLK` (`170 MHz`) e *uptime* |
-| `das dfu` | Bootloader ROM USB-C | Reinicia a placa em modo `STM32 BOOTLOADER` para gravação via USB-C |
-| `das ui test` | `D202`, `D203`, `BZ201` | Testa sequência RGB (Vermelho → Verde → Azul) + bip no buzzer |
-| `das ui led <on\|off\|toggle>` | `D202` (`PC13`) | Liga/desliga o LED azul de status |
-| `das ui buzzer <freq> <ms>` | `BZ201` (`PA1` PWM) | Aciona o buzzer (ex.: `das ui buzzer 2700 200`) |
-| `das ui rgb <r> <g> <b>` | `D203` (`PB0` SK6812) | Define cor do LED RGB (`0..255`, ex.: `das ui rgb 0 50 0`) |
-| `das imu status` | `SPI2` (`U301` + `U302`) | Verifica se `ICM-42688-P`, `BMI088 Accel` e `BMI088 Gyro` responderam |
-| `das imu read` | `SPI2` (`U301` + `U302`) | Lê 1 amostra de aceleração (`m/s²` + `|g|`) e giroscópio (`rad/s`) das 2 IMUs |
-| `das imu stream [n]` | `SPI2` (`U301` + `U302`) | Exibe `n` amostras contínuas a `10 Hz` (padrão `20`) |
-| `das baro` | `I2C1` (`U303` `0x77`) | Lê pressão (`hPa`), temperatura (`°C`) e altitude barométrica ISA (`m`) |
-| `das mag` | `I2C1` (`U304` `0x0C`) | Pulsa `MAG_RST` (`PB1`), valida `WAI = 0x10` e lê campo magnético (`µT`) |
-| `i2c scan i2c@40005400` | `I2C1` *(nativo Zephyr)* | Varre todos os endereços no `I2C1` (esperado encontrar `0x0C` e `0x77`) |
-| `das gnss reset` | `U401` (`PB2`) | Pulsa reset de hardware (`GPS_NRST`) no `ZED-F9P` |
-| `das gnss pps [seg]` | `U401` (`PA0`) | Conta pulsos `TIMEPULSE` (`1 Hz`) e mede intervalo em `ms` |
-| `das gnss dump [seg]` | `U401` (`USART1`) | Mostra linhas NMEA / contagem de bytes recebidos do `ZED-F9P` |
-| **`das gnss bridge`** | `J201` ↔ `USART1` | **Ativa ponte transparente USB-C ↔ `ZED-F9P`** para abrir no *u-center* (`38400 bps`) |
-| `das sd detect` | `J501` (`PC5`) | Verifica se o cartão MicroSD está fisicamente inserido |
-| `das sd test` | `J501` (`SPI1` + FatFs) | Monta `/SD:`, grava `16 KB` em `/SD:/das_test.bin` e verifica byte a byte |
-| `das sd ls` | `J501` (`SPI1` + FatFs) | Lista arquivos na raiz do cartão MicroSD |
-| `das can status` | `FDCAN2` + `FDCAN3` | Verifica inicialização de `CAN1` (`J502` VESC) e `CAN2` (`J503` Expansão) |
-| `das can send <1\|2> <id>` | `J502` / `J503` | Envia quadro CAN de teste (`500 kbps`) |
-| `das can monitor <1\|2> [s]` | `J502` / `J503` | Monitora tráfego no barramento (ex.: `das can monitor 1 10` para ver pacotes do VESC) |
-| `das can loopback` | `J502` ↔ `J503` | Teste físico ponta a ponta `CAN1 → CAN2` (com cabo `H-H / L-L` + terminação `120 Ω`) |
-| **`das rc sbus [seg]`** | `J504` (`USART3` `RXINV`) | Decodifica **16 canais `SBUS` (FrSky / Futaba)** em tempo real + *failsafe* |
-| `das uart loopback <telem\|exp>` | `J505` / `J506` | Testa `TX ↔ RX` em `USART2` (`J505`) ou `LPUART1` (`J506`) com jumper local |
+| `das info` | Sistema / HSE `Y201` | Versão do firmware, placa, `SYSCLK` (`170 MHz`) e *uptime* |
+| `das dfu` | ROM USB-C DFU | Salto por software para `0x1FFF0000` (`STM32 BOOTLOADER`) |
+| `das ui test` | `D202`, `D203`, `BZ201` | Sequência RGB (R → G → B → Off) + bip a `2,7 kHz` |
+| `das ui led <on\|off\|toggle>` | `D202` (`PC13`) | Controle direto do LED azul |
+| `das ui buzzer <freq> <ms>` | `BZ201` (`PA1`) | Aciona buzzer em PWM (`200..10000 Hz`, `≤ 3000 ms`) |
+| `das ui rgb <r> <g> <b>` | `D203` (`PB0`) | Define cor RGB (`0..255`) |
+| `das imu status` | `SPI2` (`U301`, `U302`) | Verifica `device_is_ready()` de `ICM-42688-P`, `BMI088 Accel` e `Gyro` |
+| `das imu read` | `SPI2` (`U301`, `U302`) | Lê 1 amostra de aceleração (`m/s²`, `|g|`) e giroscópio (`rad/s`) |
+| `das imu stream [n]` | `SPI2` (`U301`, `U302`) | Imprime `n` amostras a `10 Hz` (padrão `20`, máx. `200`) |
+| `das baro` | `I2C1` (`U303` `0x77`) | Reset, leitura PROM, pressão (`hPa`), temperatura (`°C`) e altitude ISA |
+| `das mag` | `I2C1` (`U304` `0x0C`) | Pulso `PB1` (`MAG_RST`), valida `WAI = 0x10` e lê campo (`µT`) |
+| `i2c scan i2c@40005400` | `I2C1` *(nativo Zephyr)* | Varredura de endereços (esperados `0x0C` e `0x77`) |
+| `das gnss reset` | `U401` (`PB2`) | Pulsa `GPS_NRST` |
+| `das gnss pps [seg]` | `U401` (`PA0`) | Conta pulsos `TIMEPULSE` (`1 Hz`) |
+| `das gnss dump [seg]` | `U401` (`USART1`) | Imprime texto NMEA e total de bytes recebidos (`38400 bps`) |
+| `das gnss bridge` | `J201` ↔ `USART1` | Ponte transparente USB-CDC ↔ `ZED-F9P` para *u-center* (sair via `SW202`) |
+| `das sd detect` | `J501` (`PC5`) | Lê `SD_DET` |
+| `das sd mount` / `unmount` / `ls` | `J501` (`SPI1` + FatFs) | Monta/desmonta `/SD:` e lista arquivos |
+| `das sd test` | `J501` (`SPI1` + FatFs) | Grava e verifica byte a byte `16 KB` em `/SD:/das_test.bin` |
+| `das can status` | `FDCAN2`, `FDCAN3` | Verifica prontidão de `CAN1` (`J502`) e `CAN2` (`J503`) |
+| `das can send <1\|2> <id_hex>` | `J502` / `J503` | Transmite quadro de teste (`500 kbps`) |
+| `das can monitor <1\|2> [seg]` | `J502` / `J503` | Monitora quadros STD/EXT recebidos |
+| `das can loopback` | `J502` ↔ `J503` | Teste físico `CAN1 → CAN2` (requer cabo `H-H`/`L-L` e `120 Ω`) |
+| `das rc sbus [seg]` | `J504` (`USART3` `RXINV`) | Decodifica 16 canais `SBUS` (`100k 8E2` invertido) e flags *failsafe* |
+| `das uart loopback <telem\|exp>` | `J505` / `J506` | Teste `TX ↔ RX` em `USART2` ou `LPUART1` |
 
 ---
 
-## 5. Como Adicionar um Novo Módulo (Ex.: EKF, Pitot CAN ou Log de Voo)
+## 5. Adicionando Novos Módulos
 
-Para qualquer membro da equipe adicionar funcionalidade sem mexer em DeviceTree:
-1. Crie um arquivo C em `firmware/app/src/modules/mod_meu_modulo.c`;
-2. Inclua `#include "das_common.h"` e registre seus comandos com `SHELL_SUBCMD_ADD((das), meu_cmd, ...)`;
-3. Adicione 1 linha em `firmware/app/CMakeLists.txt` dentro de `target_sources(app PRIVATE ...)`;
-4. Recompile (`west build`) e grave via USB-C (`das dfu` → `west flash --runner dfu-util`).
-
----
-
-## 6. Glossário Rápido de Zephyr (Guia de Estudo)
-
-| Conceito | Arquivo no Projeto | O que Significa na Prática |
-| :--- | :--- | :--- |
-| **DeviceTree (`.dts`)** | `boards/ita/das_v2_1/das_v2_1.dts` | Mapa declarativo do hardware (quais pinos, clocks e chips existem na placa). Substitui dezenas de `#define` espalhados. |
-| **Kconfig (`prj.conf`)** | `app/prj.conf` | Chave liga/desliga de recursos e drivers do sistema operacional (ex.: `CONFIG_ICM42688=y`, `CONFIG_SHELL=y`). |
-| **`west`** | `firmware/west.yml` | Ferramenta de linha de comando do Zephyr que baixa dependências (`west update`), compila (`west build`) e grava (`west flash`). |
-| **`SYS_INIT`** | `boards/ita/das_v2_1/board.c` | Registra uma função para rodar automaticamente em uma fase exata do boot (usamos em `PRE_KERNEL_1` para `UCPD_DBDIS` antes do FDCAN). |
-| **Driver `sensor_*`** | `app/src/modules/mod_imu.c` | API unificada do Zephyr (`sensor_sample_fetch` + `sensor_channel_get`) que entrega aceleração, giroscópio e pressão já em unidades SI. |
-| **Zephyr Shell** | `app/src/modules/*.c` | Terminal interativo com histórico e autocompletar (`Tab`) rodando em thread própria na porta USB-C. |
-
----
-
-## 7. Documentos Relacionados
-- **Guia de Instalação do Ambiente (Windows/Linux/WSL2):** [firmware/SETUP.md](SETUP.md)
-- **Pinout Completo e Requisitos de Hardware:** [docs/INTERFACES_AND_PINOUT.md](../docs/INTERFACES_AND_PINOUT.md)
-- **Roteiro de Bancada e Errata:** [docs/BRINGUP_AND_VALIDATION.md](../docs/BRINGUP_AND_VALIDATION.md)
-- **Operação GNSS RTK / PPK:** [docs/GUIA_OPERACAO_RTK_PPK.md](../docs/GUIA_OPERACAO_RTK_PPK.md)
+1. Criar `firmware/app/src/modules/mod_<nome>.c` incluindo `"das_common.h"`.
+2. Registrar subcomandos com `SHELL_SUBCMD_ADD((das), <nome>, ...)`.
+3. Adicionar o `.c` em `firmware/app/CMakeLists.txt` e recompilar.

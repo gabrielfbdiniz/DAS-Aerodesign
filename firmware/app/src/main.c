@@ -1,16 +1,8 @@
 /*
- * DAS V2.1 — Firmware Base Modular (Zephyr RTOS)
- * Equipe AeroDesign ITA
+ * DAS V2.1 — Ponto de entrada do firmware de bring-up (Zephyr RTOS)
  *
- * ARQUITETURA:
- * Este main() faz propositalmente o MINIMO possivel no boot:
- *   1. Sobe a porta USB-C (CDC-ACM) e o Zephyr Shell ("das> ");
- *   2. Pisca suavemente o LED azul D202 (PC13) como heartbeat (1 Hz).
- *
- * POR QUE?
- * Durante o bring-up de uma placa soldada manualmente, se um sensor tiver falha
- * de solda, o sistema NUNCA trava no boot — o console USB-C continua vivo para
- * voce diagnosticar cada subsistema individualmente com:
+ * Mantem o loop principal minimo (console USB-C CDC-ACM + heartbeat de 1 Hz em
+ * D202/PC13) para permitir diagnostico isolado de cada subsistema via Shell:
  *   das info | das dfu | das ui | das imu | das baro | das mag
  *   das gnss | das sd  | das can | das rc | das uart
  */

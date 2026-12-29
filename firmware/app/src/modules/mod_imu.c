@@ -1,16 +1,12 @@
 /*
  * Modulo 02 — Dual IMU em SPI2 (U301 ICM-42688-P + U302 BMI088)
  *
- * NOTA DE APRENDIZADO (ZEPHYR):
- * Repare que NAO escrevemos nenhum registrador SPI manualmente aqui!
- * Os drivers oficiais do Zephyr (icm42688 e bmi08x) cuidam da inicializacao
- * (incluindo o pulso dummy de CSB1 do BMI088 Accel) e entregam os dados ja
- * convertidos em unidades SI (m/s^2 e rad/s) pela API padrao sensor_*.
+ * Utiliza os drivers Zephyr upstream (icm42688 e bmi08x) via API sensor_*.
  *
- * Comandos no Shell:
- *   das imu status       -> Verifica se U301 e U302 responderam no SPI2
- *   das imu read         -> Le 1 amostra de ambas as IMUs + modulo |g|
- *   das imu stream <n>   -> Imprime <n> amostras a 10 Hz (padrao 20)
+ * Comandos:
+ *   das imu status     -> Verifica prontidao de U301 e U302 no SPI2
+ *   das imu read       -> Le 1 amostra de ambas as IMUs + modulo |g|
+ *   das imu stream [n] -> Imprime n amostras a 10 Hz (padrao 20)
  */
 
 #include <math.h>

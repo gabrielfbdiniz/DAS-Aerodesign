@@ -2,14 +2,14 @@
  * Modulo 07 — Entrada RC SBUS (J504 / USART3) e Loopback Seriais (J505 / J506)
  *
  * Hardware (docs/INTERFACES_AND_PINOUT.md):
- *   - J504 RC_IN    : USART3 (PB10=TX, PB11=RX), +5V_EXT, ESD U503, 100R serie
- *                     Suporta FrSky e Futaba SBUS (100000 bps, 8E2, INVERTIDO)
- *                     usando o inversor de hardware nativo RXINV do STM32G4!
- *   - J505 TELEM_RF : USART2 (PA2=TX, PA3=RX), +5V_EXT (XBee / SiK / LoRa)
- *   - J506 UART_EXP : LPUART1 (PC1=TX, PC0=RX), +5V_EXT
+ *   - J504 RC_IN    : USART3 (PB10=TX, PB11=RX), +5V_EXT, ESD U503 em +3.3V,
+ *                     R509/R510 1k serie (PB10/PB11 sao TT_a, logica 3.3 V estrita).
+ *                     Suporta SBUS (100000 bps, 8E2, invertido via RXINV do STM32G4).
+ *   - J505 TELEM_RF : USART2 (PA2=TX, PA3=RX), +5V_EXT, R511/R512 100R
+ *   - J506 UART_EXP : LPUART1 (PC1=TX, PC0=RX), +5V_EXT, R513/R514 100R
  *
- * Comandos no Shell:
- *   das rc sbus [seg=5]          -> Decodifica 16 canais SBUS (FrSky/Futaba)
+ * Comandos:
+ *   das rc sbus [seg=5]           -> Decodifica 16 canais SBUS (FrSky/Futaba)
  *   das uart loopback <telem|exp> -> Testa TX<->RX em J505 ou J506
  */
 

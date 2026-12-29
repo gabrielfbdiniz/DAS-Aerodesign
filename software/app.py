@@ -1,13 +1,9 @@
 """
-DAS V2.1 Ground Suite — Interface Local 100% Offline (AeroDesign ITA)
+Interface local offline (Streamlit) para o prototipo de pos-processamento e
+telemetria do DAS V2.1 (AeroDesign ITA).
 
-Executar a partir da raiz do repositorio:
+Execucao a partir da raiz do repositorio:
     streamlit run software/app.py
-
-3 abas principais:
-  1. Pista & Telemetria (operacao em voo e comandos remotos SEM abrir o aviao!)
-  2. Pos-Processamento & Exportacao CSV (graficos por area + .csv p/ Julia/Python)
-  3. Bancada & Bring-up (assistente grafico de 1 clique para o Shell Zephyr via USB-C)
 """
 
 from __future__ import annotations
@@ -41,12 +37,11 @@ from das_core.telemetry_link import (
 
 st.set_page_config(
     page_title="DAS V2.1 — AeroDesign ITA",
-    page_icon="✈️",
     layout="wide",
 )
 
-st.title("✈️ DAS V2.1 — Estação de Solo, Pós-Processamento e Bancada")
-st.caption("AeroDesign ITA • Operação 100% Offline (Localhost) • Protocolo Binário v1")
+st.title("DAS V2.1 — Estação de Solo, Pós-Processamento e Bancada")
+st.caption("AeroDesign ITA • Operação Offline (Localhost) • Protocolo Binário v1 (Protótipo)")
 
 # Cache do voo sintetico para resposta instantanea na pista/demonstracao
 @st.cache_data(show_spinner=False)
@@ -58,9 +53,9 @@ def load_demo_flight() -> tuple[bytes, dict[str, pd.DataFrame], dict[str, int]]:
 
 tab_pista, tab_post, tab_bench = st.tabs(
     [
-        "📡 Pista & Telemetria (Sem Abrir o Avião)",
-        "📊 Pós-Processamento & Exportação CSV",
-        "🔧 Bancada & Bring-up (USB-C Shell)",
+        "Pista & Telemetria",
+        "Pós-Processamento & Exportação CSV",
+        "Bancada & Bring-up (USB-C Shell)",
     ]
 )
 
@@ -96,7 +91,7 @@ with tab_pista:
                 idx = st.selectbox("Porta Serial:", range(len(labels)), format_func=lambda i: labels[i])
                 selected_port = ports[idx]["device"]
             baud = st.selectbox("Baud Rate:", [57600, 115200, 38400], index=0)
-            st.button("🔄 Atualizar Portas")
+            st.button("Atualizar Portas")
 
     with col_cmd:
         st.markdown("**Comandos Remotos para o Avião (1 clique — `J505` / `J201`):**")
@@ -117,13 +112,13 @@ with tab_pista:
             st.warning("Selecione uma porta COM primeiro.")
             return None
 
-        if c1.button("🎯 Zerar Pista\n(QFE + Pitot + Tare)", use_container_width=True):
+        if c1.button("Zerar Pista\n(QFE + Pitot + Tare)", use_container_width=True):
             cmd_feedback = _dispatch_cmd("CMD_CAL_ZERO (QFE+Pitot+Tare)", MsgId.CMD_CAL_ZERO, 0x07)
-        if c2.button("⏺️ Novo Voo\n(Iniciar Log SD)", use_container_width=True):
+        if c2.button("Novo Voo\n(Iniciar Log SD)", use_container_width=True):
             cmd_feedback = _dispatch_cmd("CMD_LOG_START", MsgId.CMD_LOG_START, 0)
-        if c3.button("⏹️ Fechar Log\n(Sync MicroSD)", use_container_width=True):
+        if c3.button("Fechar Log\n(Sync MicroSD)", use_container_width=True):
             cmd_feedback = _dispatch_cmd("CMD_LOG_STOP", MsgId.CMD_LOG_STOP, 0)
-        if c4.button("🚩 Marcar Evento\n(Decolagem/Manobra)", use_container_width=True):
+        if c4.button("Marcar Evento\n(Decolagem/Manobra)", use_container_width=True):
             cmd_feedback = _dispatch_cmd("CMD_MARK_EVENT (Manobra)", MsgId.CMD_MARK_EVENT, 2)
 
         if cmd_feedback:
@@ -135,7 +130,7 @@ with tab_pista:
     _, sim_dfs, _ = load_demo_flight()
     if mode.startswith("Simulação"):
         t_now = st.slider(
-            "⏱️ Linha do tempo do voo simulado (arraste para ver o painel mudar da decolagem ao pouso):",
+            "Linha do tempo do voo simulado [s]:",
             min_value=1.0,
             max_value=70.0,
             value=37.0,
@@ -165,7 +160,7 @@ with tab_pista:
         cols_s = st.columns(5)
         for bit, sname in SENSOR_BITS.items():
             ok = (smask & (1 << bit)) != 0
-            cols_s[bit % 5].markdown(f"{'🟢' if ok else '🔴'} **{sname}**")
+            cols_s[bit % 5].markdown(f"[{'OK' if ok else 'FALHA'}] **{sname}**")
 
         # KPIs instantaneos para o piloto
         st.markdown("#### Painel de Voo (Discussão Imediata com o Piloto)")
@@ -230,7 +225,7 @@ with tab_post:
     with col_demo:
         st.write("")
         st.write("")
-        use_demo = st.button("✈️ Carregar Voo Sintético AeroDesign (70 s)", use_container_width=True)
+        use_demo = st.button("Carregar Voo Sintético AeroDesign (70 s)", use_container_width=True)
 
     if uploaded is not None:
         raw_bytes = uploaded.read()
@@ -268,7 +263,7 @@ with tab_post:
     # Download de todos os CSVs padronizados em 1 clique
     zip_bytes = export_dataframes_to_zip_bytes(dfs, prefix=flight_name)
     st.download_button(
-        label="⬇️ Baixar Todos os CSVs Padronizados (.zip para Julia / Python / Matplotlib)",
+        label="Baixar CSVs Padronizados (.zip para Julia / Python / Matplotlib)",
         data=zip_bytes,
         file_name=f"{flight_name}_csv.zip",
         mime="application/zip",
@@ -278,11 +273,11 @@ with tab_post:
     # Sub-abas organizadas por area do AeroDesign
     st_perf, st_prop, st_ctrl, st_struct, st_code = st.tabs(
         [
-            "🛫 Desempenho & Aerodinâmica",
-            "⚡ Propulsão (VESC CAN1)",
-            "🎮 Estabilidade & Controle (SBUS × Superfícies)",
-            "🏗️ Estruturas & Aeroelasticidade (FFT BMI088)",
-            "💻 Como Abrir em Julia / Python",
+            "Desempenho & Aerodinâmica",
+            "Propulsão (VESC CAN1)",
+            "Estabilidade & Controle (SBUS x Superfícies)",
+            "Estruturas & Aeroelasticidade (FFT BMI088)",
+            "Exemplos Julia / Python",
         ]
     )
 
@@ -430,18 +425,18 @@ with tab_bench:
         st.session_state["bench_log"] = ""
 
     quick_cmds = [
-        ("ℹ️ Info / Clock", "das info"),
-        ("💡 Teste UI (RGB+Bip)", "das ui test"),
-        ("🧭 Status IMUs", "das imu status"),
-        ("📈 Ler IMUs", "das imu read"),
-        ("🌡️ Baro MS5611", "das baro"),
-        ("🧲 Mag IST8310", "das mag"),
-        ("🔍 Scan I2C1", "i2c scan i2c@40005400"),
-        ("🛰️ GNSS Dump (3s)", "das gnss dump 3"),
-        ("💾 Teste MicroSD", "das sd test"),
-        ("🔌 Loopback CAN1↔CAN2", "das can loopback"),
-        ("🎮 Ler SBUS (3s)", "das rc sbus 3"),
-        ("⬆️ Entrar USB DFU", "das dfu"),
+        ("Info / Clock", "das info"),
+        ("Teste UI (RGB + Bip)", "das ui test"),
+        ("Status IMUs", "das imu status"),
+        ("Ler IMUs", "das imu read"),
+        ("Baro MS5611", "das baro"),
+        ("Mag IST8310", "das mag"),
+        ("Scan I2C1", "i2c scan i2c@40005400"),
+        ("GNSS Dump (3 s)", "das gnss dump 3"),
+        ("Teste MicroSD", "das sd test"),
+        ("Loopback CAN1 <-> CAN2", "das can loopback"),
+        ("Ler SBUS (3 s)", "das rc sbus 3"),
+        ("Entrar USB DFU", "das dfu"),
     ]
 
     cols_q = st.columns(4)
